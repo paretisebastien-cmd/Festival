@@ -1,0 +1,35 @@
+name: Contrôle des sites officiels
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # chaque lundi à 6 h (UTC)
+  workflow_dispatch:       # bouton « Run workflow » pour le lancer à la main
+
+permissions:
+  contents: write
+  issues: write
+  models: read        # autorise l'IA gratuite de GitHub (GitHub Models)
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Contrôler les sites
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/verifier.py --data data.json --report rapport.md
+      - name: Enregistrer les résultats dans data.json
+        run: |
+          git config user.name "contrôle automatique"
+          git config user.email "actions@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Contrôle automatique des sites"
+          git push
+      - name: Ouvrir un ticket avec le rapport
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Contrôle des sites du $(date +%Y-%m-%d)" --body-file rapport.md
