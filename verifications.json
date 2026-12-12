@@ -1,0 +1,16 @@
+{
+ "bird-photographer-of-the-year": {
+  "dl": "2026-12-13",
+  "verified": "12 déc. 2026",
+  "niveau": "officielle",
+  "source": "https://www.birdpoty.com/faq",
+  "note": "Clôture des inscriptions indiquée sur le site officiel, confirmée par la presse spécialisée."
+ },
+ "underwater-photographer-of-the-year": {
+  "dl": "2027-01-04",
+  "verified": "12 déc. 2026",
+  "niveau": "secondaire",
+  "source": "https://graphiccompetitions.com/photography/underwater-photographer-of-the-year-2027/",
+  "note": "Date relevée sur un annuaire de concours (4 janvier 2027). Le site officiel annonce la date à l'ouverture : à recouper sur underwaterphotographeroftheyear.com. Le tableur indiquait le 10 janvier."
+ }
+}
