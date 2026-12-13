@@ -8,9 +8,30 @@
  },
  "underwater-photographer-of-the-year": {
   "dl": "2027-01-04",
-  "verified": "12 déc. 2026",
-  "niveau": "secondaire",
-  "source": "https://graphiccompetitions.com/photography/underwater-photographer-of-the-year-2027/",
-  "note": "Date relevée sur un annuaire de concours (4 janvier 2027). Le site officiel annonce la date à l'ouverture : à recouper sur underwaterphotographeroftheyear.com. Le tableur indiquait le 10 janvier."
+  "verified": "13 déc. 2026",
+  "niveau": "officielle",
+  "source": "https://underwaterphotographeroftheyear.com/",
+  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « The closing date is 4 January 2027, 23:59 hrs GMT. ». Le tableur indiquait le 10 janvier."
+ },
+ "festival-artles-photos": {
+  "dl": "2026-12-13",
+  "verified": "13 déc. 2026",
+  "niveau": "officielle",
+  "source": "https://atelierpapetier.fr/festival-artles-photos/",
+  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « Date de clôture des candidature le 13 décembre 2026 à minuit. ». À recouper en ouvrant le lien."
+ },
+ "photos-dans-lerpt": {
+  "dl": "2027-02-01",
+  "verified": "13 déc. 2026",
+  "niveau": "officielle",
+  "source": "https://photosdanslerpt.fr/",
+  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « Vous pouvez dès maintenant candidater jusqu’au 1er février 2027. ». À recouper en ouvrant le lien."
+ },
+ "festival-photo-de-maîche-avec-la-nature-": {
+  "dl": "2027-01-17",
+  "verified": "13 déc. 2026",
+  "niveau": "officielle",
+  "source": "https://festivalphotomaiche.fr/?page_id=8",
+  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « vous avez jusqu’au 17 janvier 2027 à minuit pour nous envoyer votre dossier de candidature. ». À recouper en ouvrant le lien."
  }
 }
