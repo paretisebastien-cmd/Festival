@@ -9,7 +9,7 @@ Pour chaque entrée avec un lien :
 Le script n'écrit jamais dans "dl", "verified" ni "url" : seules les clés "check" et "sug" sont ajoutées.
 Il produit aussi un rapport Markdown, utilisé pour ouvrir un ticket GitHub.
 """
-import argparse, datetime as dt, gzip, hashlib, json, os, re, ssl, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, hashlib, json, os, re, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -131,58 +131,60 @@ def norm(s):
     return re.sub(r'\s+', ' ', s.lower()).strip(" «»\"'")
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):
-        return None  # on suit les redirections nous-mêmes, en gardant la méthode POST
-
-
-_OPENER = urllib.request.build_opener(_NoRedirect)
+class LLMHTTP(Exception):
+    def __init__(self, code, detail):
+        super().__init__(f'HTTP {code} : {detail}')
+        self.code, self.detail = code, detail
 
 
 def post_json(url, body, headers):
-    for _ in range(4):
+    """Appel POST via curl (comme dans les exemples officiels de GitHub), avec suivi des redirections."""
+    with tempfile.NamedTemporaryFile(suffix='.hdr', delete=False) as t:
+        hdr_path = t.name
+    cmd = ['curl', '-sS', '-L', '--max-time', '60', '-X', 'POST', url, '--data-binary', '@-', '-D', hdr_path, '-w', '\n%{http_code}']
+    for k, val in headers.items():
+        cmd += ['-H', f'{k}: {val}']
+    try:
+        r = subprocess.run(cmd, input=body, capture_output=True, timeout=90)
+        hdrs = open(hdr_path, encoding='utf-8', errors='replace').read()
+    finally:
         try:
-            with _OPENER.open(urllib.request.Request(url, data=body, headers=headers, method='POST'), timeout=60) as r:
-                raw = r.read()
-                if 'gzip' in r.headers.get('Content-Encoding', ''):
-                    raw = gzip.decompress(raw)
-                try:
-                    return json.loads(raw.decode('utf-8', 'replace'))
-                except ValueError:
-                    raise RuntimeError(f"réponse non JSON (HTTP {r.status}, {r.headers.get('Content-Type', '')}, {r.geturl()}) : {raw[:200]!r}")
-        except urllib.error.HTTPError as e:
-            if e.code in (301, 302, 303, 307, 308) and e.headers.get('Location'):
-                url = urllib.parse.urljoin(url, e.headers['Location'])
-                continue
-            raise
-    raise RuntimeError('trop de redirections')
+            os.unlink(hdr_path)
+        except OSError:
+            pass
+    if r.returncode != 0:
+        raise RuntimeError('curl : ' + r.stderr.decode('utf-8', 'replace')[:200])
+    text, _, code = r.stdout.rpartition(b'\n')
+    code = int(code or 0)
+    if code >= 400:
+        raise LLMHTTP(code, text.decode('utf-8', 'replace')[:250].replace('\n', ' '))
+    try:
+        return json.loads(text.decode('utf-8', 'replace'))
+    except ValueError:
+        last = hdrs.strip().split('\r\n\r\n')[-1].replace('\r\n', ' | ')[:300]
+        raise RuntimeError(f'réponse non JSON (HTTP {code}) : {text[:200]!r} ; en-têtes : {last}')
 
 
 def ask_llm(token, name, ctx, today):
     title, keylines, _ = ctx
     extrait = (title + '\n' + '\n'.join(s[:300] for s in keylines[:14]))[:2500]
-    body = json.dumps({'model': MODEL, 'temperature': 0, 'max_tokens': 300, 'messages': [
+    body = json.dumps({'model': MODEL, 'messages': [
         {'role': 'system', 'content': SYSTEM},
         {'role': 'user', 'content': f"Événement : {name}\nDate du jour : {today.isoformat()}\nExtrait de la page :\n{extrait}"}]}).encode()
-    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'Accept-Encoding': 'identity',
-               'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
+    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token}
     for attempt in (1, 2):
         try:
             data = post_json(LLM_URL, body, headers)
             txt = data['choices'][0]['message']['content']
             m = re.search(r'\{.*\}', txt, re.S)
             return json.loads(m.group(0)) if m else {}
-        except urllib.error.HTTPError as e:
-            try:
-                detail = e.read().decode('utf-8', 'replace')[:250].replace('\n', ' ')
-            except Exception:
-                detail = ''
+        except LLMHTTP as e:
             if e.code == 429 and attempt == 1:
-                time.sleep(min(int(e.headers.get('Retry-After', '20') or 20), 60))
+                time.sleep(20)
                 continue
             if e.code in (429, 401, 403):
-                raise Quota(f'HTTP {e.code} : {detail}')
-            raise RuntimeError(f'HTTP {e.code} : {detail}')
+                raise Quota(str(e))
+            raise RuntimeError(str(e))
         except (KeyError, IndexError, TypeError) as e:
             raise RuntimeError(f'réponse inattendue : {repr(e)[:120]}')
 
