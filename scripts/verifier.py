@@ -9,7 +9,7 @@ Pour chaque entrée avec un lien :
 Le script n'écrit jamais dans "dl", "verified" ni "url" : seules les clés "check" et "sug" sont ajoutées.
 Il produit aussi un rapport Markdown, utilisé pour ouvrir un ticket GitHub.
 """
-import argparse, datetime as dt, hashlib, json, os, re, ssl, sys, time, urllib.error, urllib.request
+import argparse, datetime as dt, gzip, hashlib, json, os, re, ssl, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -131,18 +131,45 @@ def norm(s):
     return re.sub(r'\s+', ' ', s.lower()).strip(" «»\"'")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None  # on suit les redirections nous-mêmes, en gardant la méthode POST
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def post_json(url, body, headers):
+    for _ in range(4):
+        try:
+            with _OPENER.open(urllib.request.Request(url, data=body, headers=headers, method='POST'), timeout=60) as r:
+                raw = r.read()
+                if 'gzip' in r.headers.get('Content-Encoding', ''):
+                    raw = gzip.decompress(raw)
+                try:
+                    return json.loads(raw.decode('utf-8', 'replace'))
+                except ValueError:
+                    raise RuntimeError(f"réponse non JSON (HTTP {r.status}, {r.headers.get('Content-Type', '')}, {r.geturl()}) : {raw[:200]!r}")
+        except urllib.error.HTTPError as e:
+            if e.code in (301, 302, 303, 307, 308) and e.headers.get('Location'):
+                url = urllib.parse.urljoin(url, e.headers['Location'])
+                continue
+            raise
+    raise RuntimeError('trop de redirections')
+
+
 def ask_llm(token, name, ctx, today):
     title, keylines, _ = ctx
     extrait = (title + '\n' + '\n'.join(s[:300] for s in keylines[:14]))[:2500]
     body = json.dumps({'model': MODEL, 'temperature': 0, 'max_tokens': 300, 'messages': [
         {'role': 'system', 'content': SYSTEM},
         {'role': 'user', 'content': f"Événement : {name}\nDate du jour : {today.isoformat()}\nExtrait de la page :\n{extrait}"}]}).encode()
-    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token,
+    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'Accept-Encoding': 'identity',
                'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
     for attempt in (1, 2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(LLM_URL, data=body, headers=headers), timeout=60) as r:
-                txt = json.load(r)['choices'][0]['message']['content']
+            data = post_json(LLM_URL, body, headers)
+            txt = data['choices'][0]['message']['content']
             m = re.search(r'\{.*\}', txt, re.S)
             return json.loads(m.group(0)) if m else {}
         except urllib.error.HTTPError as e:
@@ -156,6 +183,8 @@ def ask_llm(token, name, ctx, today):
             if e.code in (429, 401, 403):
                 raise Quota(f'HTTP {e.code} : {detail}')
             raise RuntimeError(f'HTTP {e.code} : {detail}')
+        except (KeyError, IndexError, TypeError) as e:
+            raise RuntimeError(f'réponse inattendue : {repr(e)[:120]}')
 
 
 def validate(ans, lines, today):
