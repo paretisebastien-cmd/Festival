@@ -146,12 +146,16 @@ def ask_llm(token, name, ctx, today):
             m = re.search(r'\{.*\}', txt, re.S)
             return json.loads(m.group(0)) if m else {}
         except urllib.error.HTTPError as e:
+            try:
+                detail = e.read().decode('utf-8', 'replace')[:250].replace('\n', ' ')
+            except Exception:
+                detail = ''
             if e.code == 429 and attempt == 1:
                 time.sleep(min(int(e.headers.get('Retry-After', '20') or 20), 60))
                 continue
             if e.code in (429, 401, 403):
-                raise Quota(f'HTTP {e.code}')
-            raise
+                raise Quota(f'HTTP {e.code} : {detail}')
+            raise RuntimeError(f'HTTP {e.code} : {detail}')
 
 
 def validate(ans, lines, today):
@@ -233,7 +237,7 @@ def main():
     token = os.environ.get('GITHUB_TOKEN', '')
     use_llm = bool(token) and os.environ.get('LLM', 'on') != 'off'
     stats = {'analysés': 0, 'validés': 0, 'rejetés': 0, 'non analysés': 0}
-    fails, limit = 0, int(os.environ.get('MAX_LLM', '70'))
+    fails, limit, first_err = 0, int(os.environ.get('MAX_LLM', '70')), ''
     for x, (check, sug, ctx) in zip(items, results):
         x['check'], x['sug'] = check, sug
         if not use_llm or not ctx or not ctx[1]:
@@ -245,12 +249,14 @@ def main():
             time.sleep(a.llm_delay if stats['analysés'] else 0)
             stats['analysés'] += 1
             ans = ask_llm(token, x['name'], ctx, today)
-        except Quota:
+        except Quota as err:
             fails += 2
+            first_err = first_err or str(err)
             stats['non analysés'] += 1
             continue
-        except Exception:
+        except Exception as err:
             fails += 1
+            first_err = first_err or repr(err)[:250]
             check['ia'] = 'erreur'
             continue
         s, why = validate(ans, ctx[2], today)
@@ -279,7 +285,7 @@ def main():
     body = f"# Contrôle des sites du {today.isoformat()}\n\nCe contrôle est automatique. Il ne modifie jamais les dates : confirmez-les sur le site officiel, puis ajoutez une entrée dans `verifications.json`.\n\n"
     body += sec('Liens injoignables', rep['down']) + '\n' + sec('Pages modifiées', rep['changed']) + '\n' + sec('Dates trouvées sur les sites (à valider)', rep['sug']) + '\n' + sec('Adresses redirigées', rep['moved']) + '\n'
     body += f"## Non contrôlables automatiquement ({len(rep['skip'])})\nRéseaux sociaux ou sites qui bloquent les programmes : {', '.join(rep['skip']) or 'aucun'}.\n"
-    body += ("\n## Analyse par IA (GitHub Models)\n" + (f"Modèle {MODEL} : {stats['analysés']} pages analysées, {stats['validés']} dates validées par le contrôle de la phrase citée, {stats['rejetés']} réponses rejetées, {stats['non analysés']} non analysées (quota ou erreur).\n" if use_llm else "Désactivée (pas de jeton `models: read`).\n"))
+    body += ("\n## Analyse par IA (GitHub Models)\n" + (f"Modèle {MODEL} : {stats['analysés']} pages analysées, {stats['validés']} dates validées par le contrôle de la phrase citée, {stats['rejetés']} réponses rejetées, {stats['non analysés']} non analysées (quota ou erreur).\n" + (f"**Première erreur rencontrée :** `{first_err}`\n" if first_err else '') if use_llm else "Désactivée (pas de jeton `models: read`).\n"))
     open(a.report, 'w', encoding='utf-8').write(body)
     json.dump(data, open(a.data, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"{len(items)} sites contrôlés : {len(rep['down'])} injoignables, {len(rep['changed'])} modifiés, {len(rep['sug'])} avec dates proposées. IA : {stats}")
