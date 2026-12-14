@@ -23,10 +23,17 @@ MONTHS = {'janvier': 1, 'janv': 1, 'février': 2, 'fevrier': 2, 'févr': 2, 'mar
           'décembre': 12, 'decembre': 12, 'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6,
           'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12}
 MON = '|'.join(sorted(MONTHS, key=len, reverse=True))
-KW = re.compile(r"date limite|avant le|jusqu.au|cl[oô]ture|deadline|candidatur|d[ée]p[oô]t|inscription|appel [àa]|call for|submission|submit|closing", re.I)
-STRONG = re.compile(r"date limite|deadline|avant le|jusqu.au|cl[oô]ture|closing", re.I)
+# Vocabulaire volontairement large : les sites emploient souvent des verbes
+# (« déposer », « envoyer ») plutôt que le seul nom « dépôt ».
+KW = re.compile(
+    r"date limite|date butoir|avant le|jusqu.?au|cl[oô]ture|deadline|closing|"
+    r"candidatur|d[ée]p[oô]t|d[ée]poser|soumettre|envoi|envoyer|"
+    r"inscription|appel [àa]|call for|submission|submit|apply|application|"
+    r"photographes pourront|dossier.{0,30}(?:avant|jusqu|31|date)|"
+    r"registration|entries close|entry deadline", re.I)
+STRONG = re.compile(r"date limite|date butoir|deadline|avant le|jusqu.?au|cl[oô]ture|closing|entries close|entry deadline", re.I)
 D_FR = re.compile(rf"\b(\d{{1,2}})(?:er)?\s+({MON})\.?(?:\s+(\d{{4}}))?", re.I)
-D_EN = re.compile(rf"\b({MON})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})", re.I)
+D_EN = re.compile(rf"\b({MON})\.?\s+(\d{{1,2}})(?!\d)(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?", re.I)
 D_NUM = re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b")
 
 
@@ -96,7 +103,7 @@ def dates_in(line, today):
         d, mo, y = int(m.group(1)), MONTHS[m.group(2).lower().rstrip('.')], m.group(3)
         found.append((d, mo, int(y) if y else None))
     for m in D_EN.finditer(line):
-        found.append((int(m.group(2)), MONTHS[m.group(1).lower().rstrip('.')], int(m.group(3))))
+        found.append((int(m.group(2)), MONTHS[m.group(1).lower().rstrip('.')], int(m.group(3)) if m.group(3) else None))
     for m in D_NUM.finditer(line):
         found.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
     out = []
@@ -228,7 +235,22 @@ def analyse(item, today, prev):
     if not check['ok']:
         return check, [], None
     title, lines = sentences(txt)
-    key = [re.sub(r'\s+', ' ', s.lower()) for s in lines if KW.search(s)]
+    # Certains CMS coupent une phrase entre plusieurs blocs HTML. On construit
+    # aussi des fenêtres de deux lignes pour ne pas perdre le mot-clé ou la date.
+    candidates = []
+    for i, line in enumerate(lines):
+        if KW.search(line):
+            candidates.append(line)
+        if i + 1 < len(lines) and (KW.search(line) or KW.search(lines[i + 1])):
+            joined = line + ' ' + lines[i + 1]
+            if dates_in(joined, today):
+                candidates.append(joined)
+    # Déduplique en conservant l'ordre.
+    candidates = list(dict.fromkeys(re.sub(r'\s+', ' ', x).strip() for x in candidates))
+    key = [re.sub(r'\s+', ' ', s.lower()) for s in candidates]
+    check['text_chars'] = len(txt)
+    check['text_lines'] = len(lines)
+    check['candidate_lines'] = len(candidates)
     digest = hashlib.sha1(('|'.join(key) if key else title.lower()).encode()).hexdigest()[:12]
     check['digest'] = digest
     pc = prev or {}
@@ -239,16 +261,14 @@ def analyse(item, today, prev):
         changed = True
     check['changed'], check['since'] = changed, since
     sug, seen = [], set()
-    for s in lines:
-        if not KW.search(s):
-            continue
+    for s in candidates:
         for d in dates_in(s, today):
             if not (today - dt.timedelta(days=30) <= d <= today + dt.timedelta(days=450)) or d in seen:
                 continue
             seen.add(d)
             sug.append({'iso': d.isoformat(), 'line': s[:170], 'strong': bool(STRONG.search(s))})
     sug.sort(key=lambda x: (not x['strong'], x['iso']))
-    return check, sug[:3], (title, [s for s in lines if KW.search(s)], lines)
+    return check, sug[:5], (title, candidates, lines)
 
 
 def main():
@@ -265,8 +285,8 @@ def main():
     items = [x for x in data['items'] if x.get('url')]
     with ThreadPoolExecutor(6) as ex:
         results = list(ex.map(lambda x: analyse(x, today, x.get('check')), items))
-    token = os.environ.get('GITHUB_TOKEN', '')
-    use_llm = bool(token) and os.environ.get('LLM', 'on') != 'off'
+    token = os.environ.get('LLM_API_KEY', '')
+    use_llm = bool(token) and os.environ.get('LLM', 'off').lower() == 'on'
     stats = {'analysés': 0, 'validés': 0, 'rejetés': 0, 'non analysés': 0}
     fails, limit, first_err = 0, int(os.environ.get('MAX_LLM', '70')), ''
     for x, (check, sug, ctx) in zip(items, results):
@@ -298,7 +318,7 @@ def main():
         else:
             stats['rejetés'] += 1
             check['ia'] = 'rejeté : ' + why
-    rep = {'down': [], 'changed': [], 'moved': [], 'sug': [], 'skip': []}
+    rep = {'down': [], 'changed': [], 'moved': [], 'sug': [], 'skip': [], 'empty': [], 'no_candidates': []}
     for x in items:
         check, sug = x['check'], x['sug']
         if check.get('social') or check.get('blocked'):
@@ -309,14 +329,18 @@ def main():
             rep['changed'].append(f"- **{x['name']}** : phrases clés modifiées ({x['url']})")
         if check.get('final') and check.get('ok'):
             rep['moved'].append(f"- **{x['name']}** : redirigé vers {check['final']}")
+        if check.get('ok') and check.get('text_chars', 0) == 0:
+            rep['empty'].append(f"- **{x['name']}** : la réponse ne contient pas de texte HTML exploitable ({x['url']})")
+        elif check.get('ok') and check.get('candidate_lines', 0) == 0:
+            rep['no_candidates'].append(f"- **{x['name']}** : page lue ({check.get('text_chars', 0)} caractères), mais aucun passage avec vocabulaire de candidature/date détecté ({x['url']})")
         if sug:
             lst = '\n'.join(f"  - {s['iso']}{' (IA)' if s.get('ia') else ''} : « {s['line']} »" for s in sug)
             rep['sug'].append(f"- **{x['name']}** (date dans l'app : {x.get('dl') or 'aucune'}, vérifiée : {(ver.get(x['id']) or {}).get('verified') or 'non'})\n{lst}")
     sec = lambda t, l: f"## {t} ({len(l)})\n" + ('\n'.join(l) if l else '_Rien à signaler._') + '\n'
     body = f"# Contrôle des sites du {today.isoformat()}\n\nCe contrôle est automatique. Il ne modifie jamais les dates : confirmez-les sur le site officiel, puis ajoutez une entrée dans `verifications.json`.\n\n"
-    body += sec('Liens injoignables', rep['down']) + '\n' + sec('Pages modifiées', rep['changed']) + '\n' + sec('Dates trouvées sur les sites (à valider)', rep['sug']) + '\n' + sec('Adresses redirigées', rep['moved']) + '\n'
+    body += sec('Liens injoignables', rep['down']) + '\n' + sec('Pages modifiées', rep['changed']) + '\n' + sec('Dates trouvées sur les sites (à valider)', rep['sug']) + '\n' + sec('Pages sans texte exploitable', rep['empty']) + '\n' + sec('Pages lues sans passage candidat détecté', rep['no_candidates']) + '\n' + sec('Adresses redirigées', rep['moved']) + '\n'
     body += f"## Non contrôlables automatiquement ({len(rep['skip'])})\nRéseaux sociaux ou sites qui bloquent les programmes : {', '.join(rep['skip']) or 'aucun'}.\n"
-    body += ("\n## Analyse par IA (GitHub Models)\n" + (f"Modèle {MODEL} : {stats['analysés']} pages analysées, {stats['validés']} dates validées par le contrôle de la phrase citée, {stats['rejetés']} réponses rejetées, {stats['non analysés']} non analysées (quota ou erreur).\n" + (f"**Première erreur rencontrée :** `{first_err}`\n" if first_err else '') if use_llm else "Désactivée (pas de jeton `models: read`).\n"))
+    body += ("\n## Analyse complémentaire par IA (facultative)\n" + (f"Modèle {MODEL} : {stats['analysés']} pages analysées, {stats['validés']} dates validées par le contrôle de la phrase citée, {stats['rejetés']} réponses rejetées, {stats['non analysés']} non analysées (quota ou erreur).\n" + (f"**Première erreur rencontrée :** `{first_err}`\n" if first_err else '') if use_llm else "Désactivée par défaut (aucun appel externe ni quota consommé).\n"))
     open(a.report, 'w', encoding='utf-8').write(body)
     json.dump(data, open(a.data, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"{len(items)} sites contrôlés : {len(rep['down'])} injoignables, {len(rep['changed'])} modifiés, {len(rep['sug'])} avec dates proposées. IA : {stats}")
