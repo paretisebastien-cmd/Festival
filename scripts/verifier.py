@@ -12,7 +12,7 @@ Il produit aussi un rapport Markdown, utilisé pour ouvrir un ticket GitHub.
 import argparse, datetime as dt, hashlib, json, os, re, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 
 UA = 'Mozilla/5.0 (compatible; VerifFestivalsPhoto/1.0)'
 MAX_BYTES = 1_500_000
@@ -41,6 +41,8 @@ DEADLINE = re.compile(
     r"(?:jusqu|avant).{0,50}(?:candidatur|dossier|photo|concours|exposant|soumission|submission|entry)|"
     r"(?:candidatures?|applications?)\s+(?:sont\s+)?ouvert(?:e|es)?\s+(?:du|à partir du|from)"
     , re.I)
+AGE_CONTEXT = re.compile(r'\b(?:jusqu.?à|moins de|âgé(?:e)?s? de|age|ans?\b|under\s+\d{1,2}|up to\s+\d{1,2})', re.I)
+EVENT_CONTEXT = re.compile(r'\b(?:aura lieu|se déroulera|se tiendra|festival du|édition du|from .{0,15} to .{0,15} festival)\b', re.I)
 POST_STAGE = re.compile(
     r"raw|hi.?res|shortlist|shortlisted|judging|jury|results?|selection|selected|"
     r"notification|fichiers?\s+(?:bruts?|haute définition)|sélection|résultats|délibération|vote", re.I)
@@ -53,26 +55,34 @@ D_NUM = re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b")
 
 
 class Text(HTMLParser):
-    BLOCK = {'p', 'div', 'br', 'li', 'tr', 'h1', 'h2', 'h3', 'h4', 'section', 'article', 'td', 'ul', 'ol', 'table'}
+    BLOCK = {'p', 'div', 'br', 'li', 'tr', 'h1', 'h2', 'h3', 'h4', 'section', 'article', 'td', 'ul', 'ol', 'table', 'main'}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.out, self.skip, self.title, self.in_title = [], 0, '', False
+        self.out, self.skip, self.title, self.in_title, self.links = [], 0, '', False, []
+        self._link = None
 
     def handle_starttag(self, tag, attrs):
-        if tag in ('script', 'style', 'noscript', 'svg'):
+        attrs = dict(attrs)
+        if tag in ('script', 'style', 'noscript', 'svg', 'template'):
             self.skip += 1
         elif tag == 'title':
             self.in_title = True
-        elif tag in self.BLOCK:
+        elif tag == 'a' and not self.skip and attrs.get('href'):
+            self._link = {'href': attrs['href'], 'text': ''}
+        elif tag in self.BLOCK and not self.skip:
             self.out.append('\n')
 
     def handle_endtag(self, tag):
-        if tag in ('script', 'style', 'noscript', 'svg'):
+        if tag in ('script', 'style', 'noscript', 'svg', 'template'):
             self.skip = max(0, self.skip - 1)
         elif tag == 'title':
             self.in_title = False
-        elif tag in self.BLOCK:
+        elif tag == 'a' and self._link:
+            self._link['text'] = re.sub(r'\s+', ' ', self._link['text']).strip()
+            self.links.append(self._link)
+            self._link = None
+        elif tag in self.BLOCK and not self.skip:
             self.out.append('\n')
 
     def handle_data(self, data):
@@ -80,10 +90,12 @@ class Text(HTMLParser):
             self.title += data
         elif not self.skip:
             self.out.append(data)
+            if self._link is not None:
+                self._link['text'] += data
 
 
 def fetch(url):
-    """Retourne (statut, url_finale, texte). statut : code HTTP ou None si erreur réseau."""
+    """Retourne (statut, url_finale, contenu, erreur). Ne contourne jamais TLS."""
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'fr,en;q=0.8'})
     last_error = ''
     for attempt in range(3):
@@ -93,32 +105,81 @@ def fetch(url):
                 ctype = r.headers.get('Content-Type', '')
                 enc = re.search(r'charset=([\w-]+)', ctype)
                 txt = raw.decode(enc.group(1) if enc else 'utf-8', errors='replace') if ('html' in ctype or 'text' in ctype) else ''
-                return r.status, r.geturl(), txt
+                return r.status, r.geturl(), txt, ''
         except urllib.error.HTTPError as e:
-            # Une réponse 404 est définitive pour ce contrôle ; 429/5xx peuvent être transitoires.
             if e.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                return e.code, url, ''
-            last_error = f'HTTP {e.code}'
-        except Exception as e:  # réseau, certificat, délai dépassé...
-            last_error = str(e)[:120]
+                return e.code, url, '', f'HTTP_{e.code}'
+            last_error = f'HTTP_{e.code}'
+        except ssl.SSLCertVerificationError as e:
+            reason = getattr(e, 'verify_message', '') or str(e)
+            kind = 'SSL_CERTIFICATE_EXPIRED' if 'expired' in reason.lower() else 'SSL_CERTIFICATE_INVALID'
+            return None, url, '', kind + ': ' + reason[:180]
+        except urllib.error.URLError as e:
+            reason = getattr(e, 'reason', e)
+            if isinstance(reason, ssl.SSLCertVerificationError):
+                msg = getattr(reason, 'verify_message', '') or str(reason)
+                kind = 'SSL_CERTIFICATE_EXPIRED' if 'expired' in msg.lower() else 'SSL_CERTIFICATE_INVALID'
+                return None, url, '', kind + ': ' + msg[:180]
+            last_error = 'NETWORK: ' + str(reason)[:150]
             if attempt == 2:
-                return None, url, last_error
+                return None, url, '', last_error
+        except Exception as e:
+            last_error = 'NETWORK: ' + str(e)[:150]
+            if attempt == 2:
+                return None, url, '', last_error
         time.sleep(1.5 * (attempt + 1))
-    return None, url, last_error
+    return None, url, '', last_error
 
 
-def sentences(html):
+def parse_page(html):
     p = Text()
     try:
         p.feed(html)
     except Exception:
         pass
+    # Normalisation de tous les espaces, en conservant les frontières de blocs.
+    raw_blocks = ''.join(p.out).split('\n')
     lines = []
-    for block in ''.join(p.out).split('\n'):
-        for s in re.split(r'(?<=[.!?])\s+(?=[A-ZÀ-Ý])', re.sub(r'\s+', ' ', block).strip()):
-            if len(s) > 3:
-                lines.append(s)
-    return p.title.strip(), lines
+    for block in raw_blocks:
+        block = re.sub(r'\s+', ' ', block).strip()
+        if not block:
+            continue
+        # Garde les phrases voisines d'un même bloc séparées.
+        for sentence in re.split(r'(?<=[.!?])\s+(?=[A-ZÀ-Ý0-9])', block):
+            sentence = sentence.strip(' |•\t')
+            if len(sentence) > 3:
+                lines.append(sentence)
+    return p.title.strip(), lines, p.links
+
+
+def sentences(html):
+    title, lines, _ = parse_page(html)
+    return title, lines
+
+
+def candidate_links(base_url, links, limit=4):
+    """Liens internes probablement consacrés aux candidatures/règlements."""
+    host = urlparse(base_url).netloc.lower()
+    chosen = []
+    seen = {base_url.rstrip('/')}
+    for a in links:
+        href = (a.get('href') or '').strip()
+        label = a.get('text') or ''
+        if not href or href.startswith(('#', 'mailto:', 'tel:', 'javascript:')):
+            continue
+        full = urljoin(base_url, href)
+        u = urlparse(full)
+        if u.scheme not in ('http', 'https') or u.netloc.lower() != host:
+            continue
+        if full.rstrip('/') in seen:
+            continue
+        signal = (label + ' ' + u.path).lower()
+        if re.search(r'candid|inscript|exposant|appel|concours|reglement|règlement|particip|soumission|submit|entry|application|contact', signal):
+            seen.add(full.rstrip('/'))
+            chosen.append(full)
+        if len(chosen) >= limit:
+            break
+    return chosen
 
 
 def dates_in(line, today):
@@ -144,21 +205,24 @@ def dates_in(line, today):
 
 
 def deadline_dates(line, today):
-    """Dates réellement liées à une clôture de candidature, pas aux dates du festival."""
+    """Ne conserve que les dates explicitement rattachées au dépôt/clôture."""
     if not DEADLINE.search(line):
         return []
-    # Les étapes postérieures à la candidature (jury, résultats, fichiers RAW...)
-    # ne sont pas la date limite d'inscription, sauf si la phrase parle aussi
-    # explicitement d'un dépôt de candidature/participation.
+    # « jusqu'à 16 ans » décrit un critère d'âge, pas une échéance.
+    if AGE_CONTEXT.search(line) and not re.search(r'candidatur.{0,45}(?:avant|jusqu|cl[oô]ture)|date limite|deadline|closing', line, re.I):
+        return []
+    # Une période annoncée pour le festival n'est pas une période de dépôt.
+    if EVENT_CONTEXT.search(line) and not re.search(r'candidatur|dossier|soumission|submission|entries close|date limite|deadline|cl[oô]ture', line, re.I):
+        return []
+    # Une étape postérieure (jury, résultats, RAW) n'est pas la date de dépôt.
     if POST_STAGE.search(line) and not re.search(
-        r"entry|entries|candidatur|application|submission|submit|inscription|dossier|participation", line, re.I
+        r'entry|entries|candidatur|application|submission|submit|inscription|dossier|participation|date limite|deadline|closing', line, re.I
     ):
         return []
     found = dates_in(line, today)
     if len(found) > 1:
-        # Pour une période « du ... au ... », seule la borne finale clôt les dépôts.
-        range_form = re.search(r"\b(?:du|de|from|à partir du)\b.{0,100}\b(?:au|à|to|jusqu.?au)\b", line, re.I)
-        opening_and_closing = re.search(r"ouverture.{0,100}cl[oô]ture|open(?:ing)?.{0,100}clos(?:e|ing)", line, re.I)
+        range_form = re.search(r'\b(?:du|de|from|à partir du)\b.{0,120}\b(?:au|à|to|jusqu.?au)\b', line, re.I)
+        opening_and_closing = re.search(r'ouverture.{0,120}cl[oô]ture|open(?:ing)?.{0,120}clos(?:e|ing)', line, re.I)
         if range_form or opening_and_closing:
             return [found[-1]]
     return found
@@ -266,36 +330,57 @@ def analyse(item, today, prev):
     if any(host == s or host.endswith('.' + s) for s in SOCIAL):
         check.update(ok=None, social=True, status=None, changed=False)
         return check, [], None
-    status, final, txt = fetch(url)
+
+    pages = []
+    status, final, txt, error = fetch(url)
     check['status'] = status
+    if error:
+        check['error'] = error
     if status is None:
-        check.update(ok=False, error=txt)
+        check.update(ok=False, changed=False)
         return check, [], None
     if status in BLOCKED:
-        check.update(ok=None, blocked=True)
+        check.update(ok=None, blocked=True, changed=False)
         return check, [], None
     check['ok'] = status < 400
     if final.rstrip('/') != url.rstrip('/'):
         check['final'] = final
     if not check['ok']:
         return check, [], None
-    title, lines = sentences(txt)
-    # Certains CMS coupent une phrase entre plusieurs blocs HTML. On construit
-    # aussi des fenêtres de deux lignes pour ne pas perdre le mot-clé ou la date.
+
+    title, lines, links = parse_page(txt)
+    pages.append((final, title, lines, txt))
+    # Si la page principale ne donne aucune échéance, examiner un petit nombre
+    # de liens internes dont le libellé/URL indique candidatures ou règlement.
+    primary_has_deadline = any(deadline_dates(x, today) for x in lines)
+    followed = []
+    if not primary_has_deadline:
+        for link in candidate_links(final, links, limit=4):
+            st, f_url, body, err = fetch(link)
+            if st is not None and st < 400 and body:
+                t2, l2, _ = parse_page(body)
+                pages.append((f_url, t2, l2, body))
+                followed.append(f_url)
+    check['followed_links'] = followed
+    all_lines = []
     candidates = []
-    for i, line in enumerate(lines):
-        if KW.search(line):
-            candidates.append(line)
-        if i + 1 < len(lines) and (KW.search(line) or KW.search(lines[i + 1])):
-            joined = line + ' ' + lines[i + 1]
-            if dates_in(joined, today):
+    for page_url, page_title, page_lines, body in pages:
+        all_lines.extend(page_lines)
+        for line in page_lines:
+            if KW.search(line) or DEADLINE.search(line):
+                candidates.append(line)
+        # Fenêtres adjacentes uniquement lorsque la date et l'indice de dépôt
+        # sont séparés par un bloc HTML.
+        for i in range(len(page_lines) - 1):
+            joined = page_lines[i] + ' ' + page_lines[i + 1]
+            if dates_in(joined, today) and (KW.search(page_lines[i]) or KW.search(page_lines[i + 1])):
                 candidates.append(joined)
-    # Déduplique en conservant l'ordre.
     candidates = list(dict.fromkeys(re.sub(r'\s+', ' ', x).strip() for x in candidates))
     key = [re.sub(r'\s+', ' ', s.lower()) for s in candidates]
-    check['text_chars'] = len(txt)
-    check['text_lines'] = len(lines)
+    check['text_chars'] = sum(len(p[3]) for p in pages)
+    check['text_lines'] = len(all_lines)
     check['candidate_lines'] = len(candidates)
+    check['pages_checked'] = len(pages)
     digest = hashlib.sha1(('|'.join(key) if key else title.lower()).encode()).hexdigest()[:12]
     check['digest'] = digest
     pc = prev or {}
@@ -305,15 +390,17 @@ def analyse(item, today, prev):
     elif pc.get('changed') and since and (today - dt.date.fromisoformat(since)).days < 30:
         changed = True
     check['changed'], check['since'] = changed, since
+
     sug, seen = [], set()
-    for s in candidates:
-        for d in deadline_dates(s, today):
+    for line in candidates:
+        for d in deadline_dates(line, today):
             if not (today - dt.timedelta(days=30) <= d <= today + dt.timedelta(days=450)) or d in seen:
                 continue
             seen.add(d)
-            sug.append({'iso': d.isoformat(), 'line': s[:170], 'strong': bool(STRONG.search(s))})
+            sug.append({'iso': d.isoformat(), 'line': line[:220], 'strong': bool(STRONG.search(line)), 'confidence': 'élevée' if STRONG.search(line) else 'à vérifier'})
     sug.sort(key=lambda x: (not x['strong'], x['iso']))
-    return check, sug[:5], (title, candidates, lines)
+    context = (title, candidates, all_lines) if candidates else None
+    return check, sug[:8], context
 
 
 def main():
@@ -363,27 +450,29 @@ def main():
         else:
             stats['rejetés'] += 1
             check['ia'] = 'rejeté : ' + why
-    rep = {'down': [], 'changed': [], 'moved': [], 'sug': [], 'skip': [], 'empty': [], 'no_candidates': []}
+    rep = {'down': [], 'changed': [], 'moved': [], 'sug': [], 'skip': [], 'empty': [], 'no_candidates': [], 'followed': []}
     for x in items:
         check, sug = x['check'], x['sug']
         if check.get('social') or check.get('blocked'):
             rep['skip'].append(x['name'])
         elif check.get('ok') is False:
-            rep['down'].append(f"- **{x['name']}** : {check.get('status') or check.get('error')} ({x['url']})")
+            rep['down'].append(f"- **{x['name']}** : {check.get('error') or ('HTTP ' + str(check.get('status')) if check.get('status') else 'erreur réseau')} ({x['url']})")
         if check.get('changed') and check.get('since') == today.isoformat():
             rep['changed'].append(f"- **{x['name']}** : phrases clés modifiées ({x['url']})")
         if check.get('final') and check.get('ok'):
             rep['moved'].append(f"- **{x['name']}** : redirigé vers {check['final']}")
+        if check.get('followed_links'):
+            rep['followed'].append(f"- **{x['name']}** : {', '.join(check['followed_links'])}")
         if check.get('ok') and check.get('text_chars', 0) == 0:
             rep['empty'].append(f"- **{x['name']}** : la réponse ne contient pas de texte HTML exploitable ({x['url']})")
         elif check.get('ok') and check.get('candidate_lines', 0) == 0:
             rep['no_candidates'].append(f"- **{x['name']}** : page lue ({check.get('text_chars', 0)} caractères), mais aucun passage avec vocabulaire de candidature/date détecté ({x['url']})")
         if sug:
-            lst = '\n'.join(f"  - {s['iso']}{' (IA)' if s.get('ia') else ''} : « {s['line']} »" for s in sug)
+            lst = '\n'.join(f"  - {s['iso']} — confiance {s.get('confidence', 'à vérifier')}{' (IA)' if s.get('ia') else ''} : « {s['line']} »" for s in sug)
             rep['sug'].append(f"- **{x['name']}** (date dans l'app : {x.get('dl') or 'aucune'}, vérifiée : {(ver.get(x['id']) or {}).get('verified') or 'non'})\n{lst}")
     sec = lambda t, l: f"## {t} ({len(l)})\n" + ('\n'.join(l) if l else '_Rien à signaler._') + '\n'
-    body = f"# Contrôle des sites du {today.isoformat()}\n\nCe contrôle est automatique. Il ne modifie jamais les dates : confirmez-les sur le site officiel, puis ajoutez une entrée dans `verifications.json`.\n\n"
-    body += sec('Liens injoignables', rep['down']) + '\n' + sec('Pages modifiées', rep['changed']) + '\n' + sec('Dates trouvées sur les sites (à valider)', rep['sug']) + '\n' + sec('Pages sans texte exploitable', rep['empty']) + '\n' + sec('Pages lues sans passage candidat détecté', rep['no_candidates']) + '\n' + sec('Adresses redirigées', rep['moved']) + '\n'
+    body = f"# Contrôle des sites du {today.isoformat()}\n\nCe contrôle est automatique. Il ne modifie jamais les dates : confirmez-les sur le site officiel, puis ajoutez une entrée dans `verifications.json`. Les liens internes pertinents (candidatures, exposants, règlement) sont également examinés lorsque la page d'accueil ne contient pas de date limite. La vérification SSL n'est jamais désactivée.\n\n"
+    body += sec('Liens injoignables', rep['down']) + '\n' + sec('Pages complémentaires consultées', rep['followed']) + '\n' + sec('Pages modifiées', rep['changed']) + '\n' + sec('Dates trouvées sur les sites (à valider)', rep['sug']) + '\n' + sec('Pages sans texte exploitable', rep['empty']) + '\n' + sec('Pages lues sans passage candidat détecté', rep['no_candidates']) + '\n' + sec('Adresses redirigées', rep['moved']) + '\n'
     body += f"## Non contrôlables automatiquement ({len(rep['skip'])})\nRéseaux sociaux ou sites qui bloquent les programmes : {', '.join(rep['skip']) or 'aucun'}.\n"
     body += ("\n## Analyse complémentaire par IA (facultative)\n" + (f"Modèle {MODEL} : {stats['analysés']} pages analysées, {stats['validés']} dates validées par le contrôle de la phrase citée, {stats['rejetés']} réponses rejetées, {stats['non analysés']} non analysées (quota ou erreur).\n" + (f"**Première erreur rencontrée :** `{first_err}`\n" if first_err else '') if use_llm else "Désactivée par défaut (aucun appel externe ni quota consommé).\n"))
     open(a.report, 'w', encoding='utf-8').write(body)
