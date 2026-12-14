@@ -36,6 +36,29 @@ class DeadlineDetectionTests(unittest.TestCase):
         joined = ' '.join(lines)
         self.assertIn('2026-12-31', [d.isoformat() for d in verifier.deadline_dates(joined, TODAY)])
 
+
+    def test_post_selection_original_files_are_not_deadline(self):
+        self.assertEqual(self.dates('Avant le 25 janvier : Les photographes présélectionnés doivent nous envoyer leurs fichiers originaux.'), [])
+
+    def test_portfolio_review_sent_after_submission_is_not_deadline(self):
+        self.assertEqual(self.dates('Un commentaire écrit sur votre envoi, envoyé le lundi 11 janvier 2027. Les frais se règlent au dépôt, avant la clôture.'), [])
+
+    def test_memorial_classification_date_is_not_deadline(self):
+        self.assertEqual(self.dates('01/12/2026: Closing of the period to send photographs and videos to the competition. 05/12/2026: Classification of received photographs and videos begins.'), ['2026-12-01'])
+
+    def test_upy_raw_deadline_is_not_entry_deadline(self):
+        self.assertEqual(self.dates('15 January 2027: RAW and hi-res file deadline'), [])
+
+
+    def test_internal_links_prioritize_current_application_pages(self):
+        html = ('<a href="/contact/">Contact</a>'
+                '<a href="/festival-2025/">Archives 2025</a>'
+                '<a href="/candidature-2027/">Candidature 2027</a>'
+                '<a href="/reglement-2027/">Règlement 2027</a>')
+        _, _, links = verifier.parse_page(html)
+        self.assertEqual(verifier.candidate_links('https://example.org/', links, current_year=2026),
+                         ['https://example.org/candidature-2027/', 'https://example.org/reglement-2027/'])
+
     def test_internal_application_link_is_found(self):
         html = '<a href="/candidature-exposant/">Candidature exposant</a><a href="/mentions-legales/">Mentions légales</a>'
         _, _, links = verifier.parse_page(html)
