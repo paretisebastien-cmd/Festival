@@ -32,6 +32,21 @@ KW = re.compile(
     r"photographes pourront|dossier.{0,30}(?:avant|jusqu|31|date)|"
     r"registration|entries close|entry deadline", re.I)
 STRONG = re.compile(r"date limite|date butoir|deadline|avant le|jusqu.?au|cl[oô]ture|closing|entries close|entry deadline", re.I)
+# Un mot de candidature sur une page ne suffit pas : la date doit être liée
+# explicitement à une clôture/dépôt, ou à une période d'ouverture des candidatures.
+DEADLINE = re.compile(
+    r"dates? limites?|date butoir|au plus tard|avant le|jusqu.?au|cl[oô]ture|deadline|closing|"
+    r"entries close|entry deadline|dernier jour|fin des candidatures|"
+    r"candidatur.{0,70}(?:jusqu|avant|cl[oô]ture|deadline)|"
+    r"(?:jusqu|avant).{0,50}(?:candidatur|dossier|photo|concours|exposant|soumission|submission|entry)|"
+    r"(?:candidatures?|applications?)\s+(?:sont\s+)?ouvert(?:e|es)?\s+(?:du|à partir du|from)"
+    , re.I)
+POST_STAGE = re.compile(
+    r"raw|hi.?res|shortlist|shortlisted|judging|jury|results?|selection|selected|"
+    r"notification|fichiers?\s+(?:bruts?|haute définition)|sélection|résultats|délibération|vote", re.I)
+SUBMISSION_CONTEXT = re.compile(
+    r"entries?|candidatur|application|submission|submit|inscription|dossier|"
+    r"participation|photograph|photo|concours|exposant|soumission", re.I)
 D_FR = re.compile(rf"\b(\d{{1,2}})(?:er)?\s+({MON})\.?(?:\s+(\d{{4}}))?", re.I)
 D_EN = re.compile(rf"\b({MON})\.?\s+(\d{{1,2}})(?!\d)(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?", re.I)
 D_NUM = re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b")
@@ -70,17 +85,26 @@ class Text(HTMLParser):
 def fetch(url):
     """Retourne (statut, url_finale, texte). statut : code HTTP ou None si erreur réseau."""
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'fr,en;q=0.8'})
-    try:
-        with urllib.request.urlopen(req, timeout=20, context=ssl.create_default_context()) as r:
-            raw = r.read(MAX_BYTES)
-            ctype = r.headers.get('Content-Type', '')
-            enc = re.search(r'charset=([\w-]+)', ctype)
-            txt = raw.decode(enc.group(1) if enc else 'utf-8', errors='replace') if ('html' in ctype or 'text' in ctype) else ''
-            return r.status, r.geturl(), txt
-    except urllib.error.HTTPError as e:
-        return e.code, url, ''
-    except Exception as e:  # réseau, certificat, délai dépassé...
-        return None, url, str(e)[:120]
+    last_error = ''
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=25, context=ssl.create_default_context()) as r:
+                raw = r.read(MAX_BYTES)
+                ctype = r.headers.get('Content-Type', '')
+                enc = re.search(r'charset=([\w-]+)', ctype)
+                txt = raw.decode(enc.group(1) if enc else 'utf-8', errors='replace') if ('html' in ctype or 'text' in ctype) else ''
+                return r.status, r.geturl(), txt
+        except urllib.error.HTTPError as e:
+            # Une réponse 404 est définitive pour ce contrôle ; 429/5xx peuvent être transitoires.
+            if e.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                return e.code, url, ''
+            last_error = f'HTTP {e.code}'
+        except Exception as e:  # réseau, certificat, délai dépassé...
+            last_error = str(e)[:120]
+            if attempt == 2:
+                return None, url, last_error
+        time.sleep(1.5 * (attempt + 1))
+    return None, url, last_error
 
 
 def sentences(html):
@@ -117,6 +141,27 @@ def dates_in(line, today):
         except ValueError:
             continue
     return out
+
+
+def deadline_dates(line, today):
+    """Dates réellement liées à une clôture de candidature, pas aux dates du festival."""
+    if not DEADLINE.search(line):
+        return []
+    # Les étapes postérieures à la candidature (jury, résultats, fichiers RAW...)
+    # ne sont pas la date limite d'inscription, sauf si la phrase parle aussi
+    # explicitement d'un dépôt de candidature/participation.
+    if POST_STAGE.search(line) and not re.search(
+        r"entry|entries|candidatur|application|submission|submit|inscription|dossier|participation", line, re.I
+    ):
+        return []
+    found = dates_in(line, today)
+    if len(found) > 1:
+        # Pour une période « du ... au ... », seule la borne finale clôt les dépôts.
+        range_form = re.search(r"\b(?:du|de|from|à partir du)\b.{0,100}\b(?:au|à|to|jusqu.?au)\b", line, re.I)
+        opening_and_closing = re.search(r"ouverture.{0,100}cl[oô]ture|open(?:ing)?.{0,100}clos(?:e|ing)", line, re.I)
+        if range_form or opening_and_closing:
+            return [found[-1]]
+    return found
 
 
 # ---------- IA gratuite : GitHub Models (jeton fourni par GitHub Actions, permission "models: read") ----------
@@ -262,7 +307,7 @@ def analyse(item, today, prev):
     check['changed'], check['since'] = changed, since
     sug, seen = [], set()
     for s in candidates:
-        for d in dates_in(s, today):
+        for d in deadline_dates(s, today):
             if not (today - dt.timedelta(days=30) <= d <= today + dt.timedelta(days=450)) or d in seen:
                 continue
             seen.add(d)
