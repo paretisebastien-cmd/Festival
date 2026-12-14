@@ -1,0 +1,43 @@
+ó
+    K k  ã                   ó>  • S SK rS SKrS SKrS SKJr  \R                  R                  S \" \" \	5      R                  5       R                  S   S-
+  5      5        S SKr\R                  " SSS 5      r " S S	\R                  5      r\S
+:X  a  \R$                  " 5         gg)
+é    N)ÚPathé   Ú scriptséê   é   é   c                   óh   • \ rS rSrS rS rS rS r S rS  r	S r
+S	 r
+S
+ rS
+ r
+S rS
+ rS rS rSrg)ÚDeadlineDetectionTestsé
+   c                 ó~   • [         R                  " U[        5       Vs/ s H  o"R                   5       PM  
+   sn$ s  snf )N)ÚverifierÚdeadline_datesÚTODAYÚ	isoformat)ÚselfÚtextÚds      Ú)/tmp/v3inspect/app/tests/test_verifier.pyÚdatesÚDeadlineDetectionTests.dates   s-   € Ü'/×'>Ò'>¸tÄUÔ'KÓLÒ'K !—
+‘
+–
+Ñ'KÑLÐLùÒLs   ž:c                 óH   • U R                  U R                  S5      S/5        g )Nu<   Les candidatures sont ouvertes du 15 octobre au 31 dÃ©cembreú
+2026-12-31©Ú
+assertEqualr   ©r   s    r   Ú#test_phot_aubrac_application_periodÚ:DeadlineDetectionTests.test_phot_aubrac_application_period   s    € Ø×Ñ˜Ÿ™Ð$bÓcÐfrÐesÕtó    c                 óF   • U R                  U R                  S5      / 5        g )Nz0Le festival aura lieu du 17 au 25 septembre 2027r   r   s    r   Ú%test_festival_dates_are_not_deadlinesÚ<DeadlineDetectionTests.test_festival_dates_are_not_deadlines   s   € Ø×Ñ˜Ÿ™Ð$VÓWÐY[Õ\r   c                 óF   • U R                  U R                  S5      / 5        g )Nu>   Appel Ã  candidatures de jeunes photographes jusquâ€™Ã  16 ansr   r   s    r   Ú test_age_limit_is_not_a_deadlineÚ7DeadlineDetectionTests.test_age_limit_is_not_a_deadline   s   € Ø×Ñ˜Ÿ™Ð$dÓeÐgiÕjr   c                 óH   • U R                  U R                  S5      S/5        g )NzSUPY2027 Is now open for entries! The closing date is 4 January 2027, 23:59 hrs GMT.z
+2027-01-04r   r   s    r   Útest_upy_entry_deadlineÚ.DeadlineDetectionTests.test_upy_entry_deadline   s+   € Ø×Ñ˜Ÿ™Ð$yÓzð  ~Jð  }Kõ  	Lr   c                 óF   • U R                  U R                  S5      / 5        g )NzN10 January 2027: RAW and hi-res files requested from shortlisted photographersr   r   s    r   Ú#test_raw_file_stage_is_not_deadlineÚ:DeadlineDetectionTests.test_raw_file_stage_is_not_deadline   s   € Ø×Ñ˜Ÿ™Ð$tÓuÐwyÕzr   c                 óJ   • U R                  U R                  S5      SS/5        g )Nuj   Les dates limites de dÃ©pÃ´t de dossier sont le 31 mars pour les exposants et le 31 mai pour les concours.z
+2027-03-31z
+2027-05-31r   r   s    r   Ú$test_two_distinct_deadlines_are_keptÚ;DeadlineDetectionTests.test_two_distinct_deadlines_are_kept   s8   € Ø×Ñ˜Ÿ™ð  %Qó  Rð  Uað  coð  Tpõ  	qr   c                 óø   • Sn[         R                  " U5      u  p#nSR                  U5      nU R                   S[         R                  " U[
+        5       Vs/ s H  oUR
+                  5       PM  
+   sn5        g s  snf )NuO   <p>Les candidatures sont ouvertes du 15 octobre</p><p>au 31 dÃ©cembre 2026.</p>Ú r   ) r
+   Ú
+parse_pageÚjoinÚassertInr   r   r   )r   ÚhtmlÚ_ÚlinesÚjoinedr   s         r   Ú!test_split_blocks_are_reassembledÚ8DeadlineDetectionTests.test_split_blocks_are_reassembled!   s]   € Ø`ˆÜ×)Ò)¨$Ó/‰
+ˆ!Ø—‘˜%“ˆØ
+‰
+l¼H×<SÒ<SÐTZÔ\aÔ<bÓ$cÒ<b°q§[¡[¦]Ñ<bÑ$cÕdùÒ$cs   ÁA7
+c                 óF   • U R                  U R                  S5      / 5        g )Nuh   Avant le 25 janvier : Les photographes prÃ©sÃ©lectionnÃ©s doivent nous envoyer leurs fichiers originaux.r   r   s    r   Ú3test_post_selection_original_files_are_not_deadlineÚJDeadlineDetectionTests.test_post_selection_original_files_are_not_deadline(   s*   € Ø×Ñ˜Ÿ™ð  %Oó  Pð  RTõ  	Ur   c                 óF   • U R                  U R                  S5      / 5        g )Nu}   Un commentaire Ã©crit sur votre envoi, envoyÃ© le lundi 11 janvier 2027. Les frais se rÃ¨glent au dÃ©pÃ´t, avant la clÃ´ture.r   r   s    r   Ú;test_portfolio_review_sent_after_submission_is_not_deadlineÚRDeadlineDetectionTests.test_portfolio_review_sent_after_submission_is_not_deadline+   s*   € Ø×Ñ˜Ÿ™ð  %dó  eð  giõ  	jr   c                 óH   • U R                  U R                  S5      S/5        g )Nzš01/12/2026: Closing of the period to send photographs and videos to the competition. 05/12/2026: Classification of received photographs and videos begins.z
+2026-12-01r   r   s    r   Ú1test_memorial_classification_date_is_not_deadlineÚHDeadlineDetectionTests.test_memorial_classification_date_is_not_deadline.   s1   € Ø×Ñ˜Ÿ™ð  %Aó  Bð  EQð  DRõ  	Sr   c                 óF   • U R                  U R                  S5      / 5        g )Nz-15 January 2027: RAW and hi-res file deadliner   r   s    r   Ú+test_upy_raw_deadline_is_not_entry_deadlineÚBDeadlineDetectionTests.test_upy_raw_deadline_is_not_entry_deadline1   s   € Ø×Ñ˜Ÿ™Ð$SÓTÐVXÕYr   c                 óŠ   • Sn[         R                  " U5      u    p#U R                  [         R                  " SUSS9SS/5        g ) Nu©   <a href="/contact/">Contact</a><a href="/festival-2025/">Archives 2025</a><a href="/candidature-2027/">Candidature 2027</a><a href="/reglement-2027/">RÃ¨glement 2027</a>úhttps://example.org/r   )Úcurrent_yearz%https://example.org/candidature-2027/z#https://example.org/reglement-2027/©r
+   r0   r   Úcandidate_links©r   r3   r4   Úlinkss       r   Ú8test_internal_links_prioritize_current_application_pagesÚODeadlineDetectionTests.test_internal_links_prioritize_current_application_pages5   sK   € ðAˆô ×)Ò)¨$Ó/‰
+ˆˆ1Ø×Ñœ×1Ò1Ð2HÈ%Ð^bÑcØAÐChÐiõ	kr   c                 óŠ   • Sn[         R                  " U5      u    p#U R                  [         R                  " SU5      S/5        g )Nuk   <a href="/candidature-exposant/">Candidature exposant</a><a href="/mentions-legales/">Mentions lÃ©gales</a>rF   z)https://example.org/candidature-exposant/rH   rJ   s       r   Ú'test_internal_application_link_is_foundÚ>DeadlineDetectionTests.test_internal_application_link_is_found>   s@   € Ø|ˆÜ×)Ò)¨$Ó/‰
+ˆˆ1Ø×Ñœ×1Ò1Ð2HÈ%ÓPÐS~ÐRõ  	Ar   © N)Ú__name__Ú
+__module__Ú__qualname__Ú__firstlineno__r   r   r    r#   r&   r)   r,   r7   r:   r=   r@   rC   rL   rO   Ú__static_attributes__rQ   r   r   r
+   r
+   
+   sV   † òMòuò]òkòLò{òqòeòUòjòSòZò kõAr   r
+   Ú__main__)ÚdatetimeÚdtÚsysÚunittestÚ pathlibr   ÚpathÚinsertÚstrÚ__file__Ú resolveÚ parentsr
+   Údater   ÚTestCaser
+   rR   ÚmainrQ   r   r   Ú<module>rf      s‡   ðÛ Û 
+Û Ý à ‡‡‘3‘t˜H“~×-Ñ-Ó/×7Ñ7¸Ñ:¸YÑFÓGÔ HÛ à
+ Š b˜"Ó€ô6A˜X×.Ñ.ô 6Aðp ˆzÓØ‡M‚M…Oð r   
