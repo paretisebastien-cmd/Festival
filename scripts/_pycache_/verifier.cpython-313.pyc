@@ -1,0 +1,649 @@
+ó
+     K kxs  ã                   ó,  • S r SSKrSSKrSSKrSSKrSSKrSSK r SSKrSSK	r	SSK
+r
+SSK
+r
+SSKrSSK
+rSSKrSSKrSSKJr  SSKJr  SSKJrJr  SrS rSrS	r0 S
+S
+_SS
+_S
+S_SS_SS_SS_SS_SS_SS_SS_SS_SS_SS_SS _S!S _S"S#_S$S%_S&S&S
+SSSSSSSS S#S%S&S'.ErS(R9                  \" \\S)S*95      r\ R@                  " S+\ RB                  5      r"\ R@                  " S,\ RB                  5      r#\ R@                  " S-\ RB                  5      r$\ R@                  " S.\ RB                  5      r%\ R@                  " S/\ RB                  5      r&\ R@                  " S0\ RB                  5      r'\ R@                  " S1\ RB                  5      r(\ R@                  " S2\ RB                  5      r)\ R@                  " S3\ S43\ RB                  5      r*\ R@                  " S5\ S63\ RB                  5      r+\ R@                  " S75      r, " S8 S9\5      r-S: r.S; r/S< r0SRS= jr1S> r2S? r3S@ r4SA r5\Rl                  Ro                  SBSC5      r8\Rl                  Ro                  SDSE5      r9SFr: " SG SH\;5      r<SI r= " SJ SK\;5      r>SL r?SM r@SN rASO rBSP rC\DSQ:X  a  \
+RŠ                  " \C" 5       5        gg)Suü  Surveille les sites officiels listÃ©s dans data.json.
+
+Pour chaque entrÃ©e avec un lien :
+  - teste que le lien rÃ©pond (et note les redirections) ;
+  - dÃ©tecte si les phrases importantes de la page (date limite, candidatures...) ont changÃ© ;
+  - repÃ¨re les dates proches de ces mots et les propose comme SUGGESTIONS.
+
+Le script n'Ã©crit jamais dans "dl", "verified" ni "url" : seules les clÃ©s "check" et "sug" sont ajoutÃ©es.
+Il produit aussi un rapport Markdown, utilisÃ© pour ouvrir un ticket GitHub.
+é    N)ÚThreadPoolExecutor)Ú
+HTMLParser)ÚurlparseÚ urljoinz1Mozilla/5.0 (compatible; VerifFestivalsPhoto/1.0)i`ã ) zfacebook.comzfb.comz
+instagram.comz
+twitter.comzx.comzlinkedin.comz
+tiktok.com)é‘  é“  é­  iç  Ú janvieré   Újanvu   fÃ©vrieré   Ú fevrieru   fÃ©vrÚmarsé   Úavrilé   Úmaié   Újuiné   Ú juilleté    Újuilu   aoÃ»té   ÚaoutÚ	septembreé	   ÚseptÚ octobreé
+   Únovembreé
+   é   )u	   dÃ©cembreÚdecembreÚ januaryÚfebruaryÚmarchÚaprilÚmayÚjuneÚjulyÚaugustÚ	septemberÚ octoberÚnovemberÚdecemberÚ|T)ÚkeyÚ reverseu/  date limite|date butoir|avant le|jusqu.?au|cl[oÃ´]ture|deadline|closing|candidatur|d[Ã©e]p[oÃ´]t|d[Ã©e]poser|soumettre|envoi|envoyer|inscription|appel [Ã a]|call for|submission|submit|apply|application|photographes pourront|dossier.{0,30}(?:avant|jusqu|31|date)|registration|entries close|entry deadlineud   date limite|date butoir|deadline|avant le|jusqu.?au|cl[oÃ´]ture|closing|entries close|entry deadlineu‡  dates? limites?|date butoir|au plus tard|avant le|jusqu.?au|cl[oÃ´]ture|deadline|closing|entries close|entry deadline|dernier jour|fin des candidatures|candidatur.{0,70}(?:jusqu|avant|cl[oÃ´]ture|deadline)|(?:jusqu|avant).{0,50}(?:candidatur|dossier|photo|concours|exposant|soumission|submission|entry)|(?:candidatures?|applications?)\s+(?:sont\s+)?ouvert(?:e|es)?\s+(?:du|Ã  partir du|from)uT   \b(?:jusqu.?Ã |moins de|Ã¢gÃ©(?:e)?s? de|age|ans?\b|under\s+\d{1,2}|up to\s+\d{1,2})uc   \b(?:aura lieu|se dÃ©roulera|se tiendra|festival du|Ã©dition du|from .{0,15} to .{0,15} festival)\buô   raw|hi.?res|short.?listed|shortlist|prÃ©selection|prÃ©sÃ©lection|prÃ©sÃ©lectionnÃ©|judging|jury|results?|selection|sÃ©lection|selected|notification|fichiers?\s+(?:bruts?|originaux|haute dÃ©finition)|dÃ©libÃ©ration|vote|classement|classificationzentries?|candidatur|application|submission|submit|inscription|dossier|participation|photograph|photo|concours|exposant|soumissionu¹   (?:commentaire|portfolio review|review|frais|payment|paiement).{0,90}(?:envoy[Ã©e]|sent|paid|pay[Ã©e])\s+(?:le|on)|(?:envoy[Ã©e]|sent)\s+(?:le|on).{0,45}(?:commentaire|portfolio|review)z\b(\d{1,2})(?:er)?\s+(z)\.?(?:\s+(\d{4}))?z\b(z7)\.?\s+(\d{1,2})(?!\d)(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?z%\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\bc                   óB   ^ • \ rS rSr1 SkrU 4S jrS rS r S rS r	U =r
+$ )ÚTexté;   >   ÚpÚbrÚh1Úh2Úh3Úh4ÚliÚolÚtdÚtrÚulÚdivÚmainÚtableÚ articleÚ sectionc                 óz   >• [         TU ]  SS9  / SSS/ 4u  U l        U l        U l        U l        U l        S U l         g )NT)Úconvert_charrefsr   Ú F)ÚsuperÚ__init__ÚoutÚskipÚtitleÚin_titleÚlinksÚ_link)ÚselfÚ	__class__s    €Ú&/tmp/v3inspect/app/scripts/verifier.pyrK   Ú
+Text.__init__>   sA   ø€ Ü
+‰ Ñ¨$ÐÑ/ØEGÈÈBÐPUÐWYÐEYÑBˆŒ$”)˜TœZ¨¬¸¼
+Øˆ
+ó    c                 ó^  • [        U5      nUS;   a  U =R                  S-
+  sl        g US:X  a  SU l        g US:X  a5  U R                  (       d$  UR                   S5      (       a  US   S S.U l        g XR
+                  ;   a.  U R                  (       d  U R                  R                  S	5        g g g )
+N©ÚscriptÚstyleÚnoscriptÚsvgÚtemplater
+   rN   TÚaÚhrefrI   )r_   ÚtextÚ
+)ÚdictrM   rO   ÚgetrQ   ÚBLOCKrL   Úappend)rR   ÚtagÚattrss      rT   Úhandle_starttagÚText.handle_starttagC   s‚   € ÜU“
+ˆØ
+ÐDÓ
+DØIŠI˜‰NŽIØ
+G‹^Ø ˆDMØ
+C‹Z §	§	¨e¯i©i¸×.?Ñ.?Ø"'¨¡-¸Ñ<ˆDJØ
+—J‘JÓ
+ t§y§yØH‰HO‰O˜DÕ!ð (1Ð
+rV   c                 óì  • US;   a  [        SU R                  S-
+  5      U l        g US:X  a  SU l        g US:X  a~  U R                  (       am  [        R
+                  " S SU R                  S	   5      R
+                  5       U R                  S	'   U R                  R                  U R                  5        S U l        g XR                  ;   a.  U R                  (       d  U R                  R                  S
+5        g g g )
+NrX   r   r
+   rN   Fr^   ú\s+Ú r`   ra   )
+ÚmaxrM   rO   rQ   ÚreÚsubÚstriprP   re   rd   rL   )rR   rf   s     rT   Ú
+handle_endtagÚText.handle_endtagN   s®   € Ø
+ÐDÓ
+DÜ˜A˜tŸy™y¨1™}Ó-ˆDIØ
+G‹^Ø!ˆDMØ
+C‹Z˜DŸJŸJÜ!#§¢¨°°T·Z±ZÀÑ5GÓ!H×!NÑ!NÓ!PˆDJ‰JvÑØJ‰J×Ñ˜dŸj™jÔ)ØˆDJØ
+—J‘JÓ
+ t§y§yØH‰HO‰O˜DÕ!ð (1Ð
+rV   c                 óö   • U R                   (       a  U =R                  U-
+  sl        g U R                  (       dA  U R                  R	                  U5        U R
+                  b  U R
+                  S==   U-
+  ss'   g g g )Nr`   )rO   rN   rM   rL   re   rQ   )rR   Údatas     rT   Ú
+handle_dataÚText.handle_dataZ   sV   € Ø
+==ØJŠJ˜$ÑŽJØ——ØH‰HO‰O˜DÔ!Øz‰zÑ%Ø—
+‘
+˜6Ó" dÑ*Ô"ð &ð rV   )rQ   rO   rP   rL   rM   rN   )
+Ú__name__Ú
+__module__Ú__qualname__Ú__firstlineno__rd   rK   rh   rq   ru   Ú__static_attributes__Ú
+__classcell__©rS   s   @rT   r5   r5   ;   s!   ø† Ú{€Eõò
+	"ò
+"÷+ð +rV   r5   c           	      ó8  • [         R                  R                  U [        SS.S9nSn[	        S5       HÜ  n [         R                  R
+                  US[        R                  " 5       S 9 nUR                  [        5      nUR                  R                  SS5      n[        R                  " S	U5      n S
+U;   d  S
+U;   a(  UR                  U (       a  U R                  S5      OS
+SS9OSnUR                   UR#                  5       US4sSSS5        s  $ 
+   SU SU4$ ! , (       d  f       GOÕ= f! [         R$                  R&                    aT  n	U	R(                  S;  d  US:X  a$  U	R(                  U SSU	R(                   34s Sn	A	s  $ SU	R(                   3n Sn	A	GOeSn	A	f[        R*                    aR  n	[-        U	SS5      =(       d
+    [/        U	5      n
+SU
+R1                  5       ;   a  SOSn
+SU SU
+S-   U
+SS -   4s Sn	A	s  $ Sn	A	f[         R$                  R2                    a§  n	[-        U	SU	5      n
+[5        U
+[        R*                  5      (       aM  [-        U
+SS5      =(       d
+    [/        U
+5      nSUR1                  5       ;   a  SOSn
+SU SU
+S-   USS -   4s Sn	A	s  $ S[/        U
+5      SS -   nUS:X  a
+  SU SU4s Sn	A	s  $  Sn	A	O>Sn	A	f[6          a.  n	S[/        U	5      SS -   nUS:X  a
+  SU SU4s Sn	A	s  $  Sn	A	OSn	A	ff = f[8        R:                  " SUS-   -  5        GMé  )zHRetourne (statut, url_finale, contenu, erreur). Ne contourne jamais TLS.z
+fr,en;q=0.8)z
+User-AgentzAccept-Language)Ú headersrI   r   é   )Ú timeoutÚ contextúContent-Typezcharset=([\w-]+)Úhtmlr`   r
+   úutf-8Ú replace)ÚerrorsN)r	   iô  iö  i÷  iø  r
+   ÚHTTP_Úverify_messageÚ expiredÚSSL_CERTIFICATE_EXPIREDÚSSL_CERTIFICATE_INVALIDú: é´   Úreasonz	NETWORK: é–   g      ø?)ÚurllibÚ requestÚ RequestÚUAÚrangeÚ urlopenÚsslÚcreate_default_contextÚreadÚ	MAX_BYTESr   rc   rn   ÚsearchÚdecodeÚgroupÚstatusÚgeturlÚerrorÚ	HTTPErrorÚcodeÚSSLCertVerificationErrorÚ getattrÚstrÚlowerÚURLErrorÚ
+isinstanceÚ	ExceptionÚtimeÚsleep)
+ÚurlÚreqÚ
+last_errorÚ attemptÚrÚrawÚctypeÚencÚtxtÚer   ÚkindÚmsgs
+                rT   Úfetchr¸   c   s·  € ä
+.‰.×
+ Ñ
+  ¼RÐTaÑ.bÐ
+ Ð
+c€CØ€JÜ˜–8ˆ ð	1Ü—‘×'Ñ'¨°RÄ×A[ÒA[ÓA]Ð'Ñ^ÐbcØ—f‘fœYÓ'ØŸ	™	Ÿ
+™
+ n°bÓ9Ü—i’iÐ 3°UÓ;ØY_ÐchÓYhÐlrÐv{Ól{c—j‘j¶ §¡¨1¤¸'È)jÑTð  CEØ—x‘x §¡£¨S°"Ð4÷
+ _Ó^ñ ð< b˜*Ð
+$Ð$÷9 _Ö^ûô |‰|×%Ñ%ó 	*Øv‰vÐ6Ó6¸'ÀQ»,Ø—v‘v˜s B¨%°·±¨xÐ(8Ð8×8Ø  §¡ Ð)ŽJûÜ×+Ñ+ó 	=Ü˜QÐ 0°"Ó5×?¼¸Q»ˆFØ09¸V¿\¹\»^Ó0KÑ,ÐQjˆDØ˜˜b $¨¡+°°t¸°Ñ"<Ð<×<ûÜ|‰|×$Ñ$ó 	1Ü˜Q ¨!Ó,ˆFÜ˜&¤#×">Ñ">×?Ñ?Ü˜fÐ&6¸Ó;×J¼sÀ6»{Ø4=ÀÇÁÃÓ4LÑ0ÐRkØ˜S " d¨T¡k°C¸¸°IÑ&=Ð=×=Ø$¤s¨6£{°4°CÐ'8Ñ8ˆJØ˜!‹|Ø˜S " jÐ0×0ô ûäó 	1Ø$¤s¨1£v¨d¨s |Ñ3ˆJØ˜!‹|Ø˜S " jÐ0×0ô ûð	1úô 	
+
+Š
+3˜' A™+Ñ&×'s†   ·2D+Á)BDÄ	D+Ä
+D(	Ä#D+Ä(D+Ä+K:Å	2FÅ;K:ÆFÆK:Æ/AG<Ç4K:Ç<!K:ÈA1J?ÊK:ÊJ?Ê2K:Ê?
+K:ËK5Ë(K:Ë5K:c                 ó  • [        5       n UR                  U 5        SR                   UR                  5      R
+                  S5      n/ nU Hƒ  n[        R                  " SSU5      R                  5       nU(       d  M2  [        R
+                  " SU5       H6  nUR                  S5      n[        U5      S :”  d  M%  UR                  U5        M8  
+   M…  
+   UR                  R                  5       X1R                  4$ ! [          a     Nçf = f)NrI   ra   rk   rl   u   (?<=[.!?])\s+(?=[A-ZÃ€-Ã0-9])u    |â€¢	r   )
+r5   Úfeedr©   ÚjoinrL   Úsplitrn   ro   rp   Úlenre   rN   rP   )r„   r7   Ú
+raw_blocksÚlinesÚblockÚsentences         rT   Ú
+parse_pagerÂ   ˆ   sÓ   € Ü‹€Að
+Ø	‰ˆtŒð —‘˜Ÿ™“×%Ñ% dÓ+€JØ€EÛˆÜ—’v˜s EÓ*×0Ñ0Ó2ˆÞÙäŸšÐ!BÀEÖJˆHØ—~‘~ iÓ0ˆHÜ8‹}˜qÕ Ø—‘˜XÖ&ó  Kñ
+ ð 
+7‰7=‰=‹?˜E§7¡7Ð
+*Ð*øô ó 
+Ùð
+ús   ŒC8 Ã8
+DÄDc                 ó$   • [        U 5      u  pnX4$ ©N)rÂ   )r„   rN   r¿   Ú_s       rT   Ú	sentencesrÆ      s   € Ü  Ó&O€E!Ø
+ˆ<ÐrV   c                  ó  ^• [        U 5      R                  R                  5       nU R                   S5      1n/ nU GH˜  n U R	                  S5      =(       d    SR
+                  5       nU R	                  S5      =(       d    Sn	U(       a  UR
+                  S5      (       a  Me  [        X5      n
+[        U
+5      n
+U
+R                  S;  d  U
+R                  R                  5       U:w  a  M«  U
+R                   S5      nXÅ;   a  MÃ  U	S -   U
+R                  -   R                  5       m[        R                  " ST5      (       a  GM  [        R                  " S	T5       V
+s/ s H  n
+[        U
+5      PM  
+   nn
+U(       a  U(       a  [        U5      U:  a  GMR  / S
+Qn[        U4S
+ jU 5       SS
+9nU(       d  GMt  UR                  UU
+45        UR!                  U5        GM›  
+   UR#                  S S9  USU  VVs/ s H  u  nnUPM
+  
+   snn$ s  sn
+f s  snnf )uQ   SÃ©lectionne les liens internes les plus susceptibles de contenir une Ã©chÃ©ance.Ú/r_   rI   r`   )Ú#z mailto:ztel:z
+javascript:)ÚhttpÚhttpsrl   z7contact|mentions-legales|politique|plan-du-site|privacyz 20\d{2}))z.candidatur|application|appel-a-candid|call-forr   )z6inscription|inscription|registration|submit|soumissionr   )u   reglement|rÃ¨glement|rulesr   )zexposant|exhibitorr   )z#concours|competition|entry|participr
+   c              3   óh   >#   • U  H'  u  p[         R                  " UT5      (       d  M#  Uv •  M)  
+   g 7frÄ   )rn   r›   )Ú.0Ú patternÚvalueÚsignals      €rT   Ú	<genexpr>Ú"candidate_links.<locals>.<genexpr>Â   s#   øé € ÐZ²™~˜w¼r¿yºyÈÐRX×?Y—U‘U²ùs   ƒ"2©	2r   ©Ú defaultc                 ó   • U S   * U S   4$ )Nr   r
+   © ©Úxs    rT   Ú<lambda>Ú!candidate_links.<locals>.<lambda>Æ   s   €   !¡˜u a¨¡d™mrV   ©r2   N)r   Únetlocr¦   Úrstriprc   rp   Ú
+startswithr   ÚschemeÚpathrn   r›   Ú findallÚintrm   re   ÚaddÚsort)Úbase_urlrP   ÚlimitÚcurrent_yearÚhostÚseenÚrankedr^   r_   ÚlabelÚfullÚuÚ	canonicalÚyÚyearsÚ
+prioritiesÚscorerÅ   r¬   rÐ   s                      @rT   Úcandidate_linksró   ¢   s­  ø€ ä
+HÓ
+×
+$Ñ
+$×
+*Ñ
+*Ó
+,€DØO‰O˜CÓ Ð
+!€DØ
+€FÜ
+ˆØ—‘f“
+×# ×*Ñ*Ó,ˆØ—‘f“
+×# ˆÞt—‘Ð'N×OÑOÙÜxÓ&ˆÜT‹NˆØ
+8‰8Ð,Ó
+,°·±·±Ó0@ÀDÓ0HÙØ—K‘K Ó$ˆ	Ø
+Ó
+ÙØ˜#‘+ §¡Ñ&×-Ñ-Ó/ˆô 9Š9ÐOÐQW×
+XÑ
+XÚÜ!#§¢¨J¸Ô!?Ó@Ò!?˜A”Q–Ñ!?ˆÐ@Þ
+žE¤c¨%£j°<Ó&?Úò
+ˆ
+ô ÔZ±ÓZÐdeÑfˆß
+‰5ØM‰M˜5 $˜-Ô(ØH‰HY×ñ= ð> 
+‡KKÑ+€KÑ,Ø$ V e™nÔ
+-šn‘FAs‹C™nÒ
+-Ð-ùò Aùó .s   ÅHÇ0Hc           
+      ó¤  • / n[         R                  U 5       H‡  n[        UR                   S5      5      [        UR                   S5      R
+                  5       R
+                  S5         UR                   S5      penUR                  XEU(       a
+  [        U5      OS 45        M‰  
+   [        R                  U 5       H’  nUR                  [        UR                   S5      5      [        UR                   S5      R
+                  5       R
+                  S5         UR                   S5      (       a  [        UR                   S5      5      OS 45        M”  
+   [        R                  U 5       H_  nUR                  [        UR                   S5      5      [        UR                   S5      5      [        UR                   S5      5      45        Ma  
+   / n U Hq  u  pEn UcA  UR                  n[        R                  " XeU5      U[        R                  " SS9-
+  :  a  US-
+  nU R                  [        R                  " XeU5      5        Ms  
+   U $ ! [          a     M„  f = f) Nr
+   r
+   Ú.r   é   ©Údays)ÚD_FRÚfinditerrâ   r   ÚMONTHSr¦   rÝ   re   ÚD_ENÚD_NUMÚyearÚdtÚdateÚ	timedeltaÚ
+ValueError)ÚlineÚtodayÚfoundÚmÚdÚmorï   rL   s           rT   Údates_inr	  Ê   s»  € Ø€EÜ
+]‰]˜4Ö
+ ˆÜq—w‘w˜q“z“?¤F¨1¯7©7°1«:×+;Ñ+;Ó+=×+DÑ+DÀSÓ+IÑ$JÈAÏGÉGÐTUËJˆqˆØ
+‰a¦qœS œV¨dÐ3Ö4ñ !ô ]‰]˜4Ö
+ ˆØ
+‰”c˜!Ÿ'™' !›*“o¤v¨a¯g©g°a«j×.>Ñ.>Ó.@×.GÑ.GÈÓ.LÑ'MÐbc×biÑbiÐjk×blÑblÌsÐST×SZÑSZÐ[\ÓS]ÌÐrvÐwÖxñ !ä
+^‰^˜DÖ
+!ˆØ
+‰”c˜!Ÿ'™' !›*“o¤s¨1¯7©7°1«:£¼¸A¿G¹GÀA»J»ÐHÖIñ "à
+€CÛ‰ˆˆqð 	Ø‰yØ—J‘JÜ—7’7˜1 !Ó$ u¬r¯|ª|ÀÑ/DÑ'DÓDØ˜‘FAØJ‰J”r—w’w˜q aÓ(Ö)ñ
+ ð €Jøô ó 	Úð	ús   ÇA*IÉ
+IÉIc                 óÌ  • [         R                  " S[         S[         S3[         R                  5      n[	        UR
+                  U 5      5      n[
+        U5      S:  a  U /$ [        [
+        U5      S-
+  5       Vs/ s H8  o0X#   R                  5       X#S-      R                  5        R                  5       PM:  
+   snXS   R                  5       S  R                  5       /-   $ s  snf )uW   SÃ©pare les calendriers qui Ã©numÃ¨rent plusieurs Ã©tapes avec une date suivie de ':' .z:(?<!\w)(?:\d{1,2}[/.]\d{1,2}[/.]\d{4}|\d{1,2}(?:er)?\s+(?:z)\.?|(?:z')\.?\s+\d{1,2})(?:\s*,?\s*20\d{2})?\s*:r
+   r
+   éÿÿÿÿN)
+rn   Ú compileÚMONÚIÚlistrú   r½   r•   Ústartrp   )r  Ú
+date_startÚ matchesÚis       rT   Ú
+_date_clausesr  à   sþ   € ä—’ÐaÔbeÐafÐfnÔorÐnsð  t_ð  `ô  bd÷  bfñ  bfó  g€JÜ:×&Ñ& tÓ,Ó-€GÜ 
+ˆ7ƒ|aÓ Øˆvˆ
+ÜKPÔQTÐU\ÓQ]Ð^_ÑQ_ÔK`Ó
+aÒK`Àa‘×!Ñ!Ó# G¨a©C¡L×$6Ñ$6Ó$8Ð9×?Ñ?ÖAÑK`Ñ
+aÐeiÐrtÑju×j{Ñj{Ój}Ðj~Ðe÷  fFñ  fFó  fHð  eIñ  Ið  IùÒ
+as   Á:?C!c                  óš   • / n[         [        [        4 H*  nUR                   S UR	                  U 5       5       5        M,  
+   [
+        U5      $ )Nc              3   ó€   #   • U  H4  oR                  5       UR                  5       UR                  S 5      4v •  M6  
+   g7f)r   N)r  Úendr   )rÍ   r  s     rT   rÑ   Ú_date_spans.<locals>.<genexpr>ì   s+   é € ÐTÒ?S¸!—g‘g“i §¡£¨!¯'©'°!«*Õ5Ò?Sùs   ‚<>)rù   rü   rý   Úextendrú   Úsorted)r  ÚspansÚregexs      rT   Ú
+_date_spansr  é   s=   € Ø€EÜœœeÓ$ˆØ
+‰ÑT¸u¿~¹~ÈdÔ?SÓTÖTñ %ä
+%‹=ÐrV   c           	      ó   • / n[        U 5       GHð  n[        U5      nU(       d  M  [        [        R	                  U5      5      n[        [
+        R                  " SU[
+        R                  5      5      nU(       a	  U(       d  Mu  [        R	                  U5      (       a-  [
+        R                  " SU[
+        R                  5      (       d  M¼  [        R	                  U5      (       a.  [
+        R                  " SU[
+        R                  5      (       d  GM  U GHå  u  pxn	U[        SU S-
+  5      U  n
+X8[        [        U5      US-   5       n
+X£Xx -   U
+-   n[        [
+        R                  " S U
+[
+        R                  5      5      n
+[        [
+        R                  " SU
+[
+        R                  5      5      n[        [        R	                  U5      5      n[        [
+        R                  " S	U
+[
+        R                  5      5      n[        [
+        R                  " S
+U
+[
+        R                  5      5      n[        R	                  U5      (       a  GM3  U
+(       d)  U(       d"  U(       a   U(       d  U(       d  GMY  U(       d  GMc  [        R	                  U5      (       a.  [
+        R                  " S
+U[
+        R                  5      (       d  GM«  X7U n[        UU5      nU(       d  GMÅ  US   U;  d  GMÑ  UR!                  US   5        GMè  
+   GMó  
+   [        U5      S:”  a\  [
+        R                  " S
+U [
+        R                  5      (       a1  [
+        R                  " SU [
+        R                  5      (       a  US   /$ [#        [$        R'                  U5      5      $ )uH   Ne conserve que les dates proches d'une instruction de dÃ©pÃ´t/clÃ´ture.u·   entries?\s+(?:close|deadline)|closing date.{0,45}(?:entries|applications)|(?:date limite|cl[oÃ´]ture|deadline).{0,55}(?:candidatur|inscription|entries|applications|dÃ©pÃ´t des photos)u(   date limite|deadline|closing|cl[oÃ´]tureuW   candidatur|dossier|soumission|submission|entries close|date limite|deadline|cl[oÃ´]turer   é}   éZ   ud   dates?\s+limites?|date butoir|cl[oÃ´]ture|deadline|closing|entries close|entry deadline|dernier jouru:   \s*[:ï¼š-]?\s*(?:closing|cl[oÃ´]ture|date limite|deadline)z2avant|jusqu|au plus tard|before|by\s|through|untilz=(?:candidatures?|applications?)\s+(?:sont\s+)?ouvert(?:e|es)?zIentries?\s+(?:close|deadline)|closing date.{0,45}(?:entries|applications)r
+   zK(?:candidatures?|applications?)\s+(?:sont\s+)?ouvert(?:e|es)?\s+(?:du|from)z\b(?:au|jusqu.?au|to)\br
+  )r  r  ÚboolÚ
+POST_STAGEr›   rn   r  Ú
+AGE_CONTEXTÚ
+EVENT_CONTEXTrm   Úminr½   ÚmatchÚSUBMISSION_CONTEXTÚSENT_DELIVERABLEr	  re   r  rb   Úfromkeys)r  r  Ú resultsÚclauser  ÚpostÚentry_deadliner  r  rÅ   ÚprefixÚsuffixÚwindowÚexplicit_beforeÚexplicit_afterÚ
+submissionÚdirection_beforeÚperiodÚ
+occurrenceÚparseds                       rT   Údeadline_datesr8  ð   s1  € à€GÜ ×%ˆÜ˜FÓ#ˆÞÙô ”J×%Ñ% fÓ-Ó.ˆÜœbŸišið
+}à”B—D‘Dó ó ˆö žÙÜ
+×
+Ñ
+˜f×
+%Ñ
+%¬b¯iªiÐ8cÐekÔmo×mqÑmq×.rÑ.rÙÜ
+×
+Ñ
+ ×
+'Ñ
+'´·	²	ð  ;Uð  W]ô  _a÷  _cñ  _c÷  1dñ  1dÚä"‰MˆE˜ð œC  5¨¡9Ó-¨eÐ4ˆFØ¤¤C¨£K°°R±Ó 8Ð9ˆFØ UÐ/Ñ/°&Ñ8ˆFÜ"¤2§9¢9ð  .Uð  W]ô  _a÷  _cñ  _có  $dó  eˆOä!¤"§(¢(Ð+hÐjpÔrt×rvÑrvÓ"wÓxˆNÜÔ0×7Ñ7¸Ó?Ó@ˆJÜ#¤B§I¢IÐ.cÐekÔmo×mqÑmqÓ$rÓsÐÜœ"Ÿ)š)Ð$dÐflÔnp×nrÑnrÓsÓtˆFô  ×&Ñ& v×.Ñ.ÚÞ¦.¶ZÖDT×ZdÑZd×ioÑioô ×$Ñ$ V×,Ñ,´R·Y²Yð  @Lð  NTô  VX÷  VZñ  VZ÷  6[ñ  6[Úð $¨#Ð.
+Ü! *¨eÓ4ß‘6˜f Q™i¨wÖ6Ø—N‘N 6¨!¡9×-ô5 #ñ% &ô^ 
+ˆ7ƒ|aÓ œBŸIšIÐ&tÐvzÔ|~÷  }Añ  }A÷  Bñ  Bô  GI÷  GPò  GPð  Qkð  mqô  su÷  swñ  sw÷  Gxñ  GxØ˜‘
+ˆ}Ðä
+”—
+‘
+˜gÓ&Ó
+'Ð'rV   ÚLLM_ENDPOINTz3https://models.github.ai/inference/chat/completionsÚMODELzopenai/gpt-4o-miniuE  Tu aides Ã  surveiller des festivals et concours de photographie. Tu reÃ§ois des extraits du texte d'une page web. RÃ©ponds UNIQUEMENT par un objet JSON avec les clÃ©s : date_limite (AAAA-MM-JJ ou null) = date limite de dÃ©pÃ´t des candidatures ou d'envoi des photos pour la prochaine Ã©dition ; phrase = la phrase EXACTE, copiÃ©e telle quelle de l'extrait, qui contient cette date ; edition = pÃ©riode de l'Ã©vÃ©nement ou de la prochaine Ã©dition, en texte court, ou null. N'invente rien : si l'extrait ne donne pas clairement la date limite, mets null. Ne devine jamais l'annÃ©e.c                   ó   • \ rS rSrSrg)ÚQuotai3  rÖ   N)rw   rx   ry   rz   r{   rÖ   rV   rT   r<  r<  3  s   † ÚrV   r<  c                 ól   • [         R                  " SSU R                  5       5      R                   S5      $ )Nrk   rl   u     Â«Â»"')rn   ro   r¦   rp   )Úss    rT   Únormr?  7  s&   € Ü
+
+6Š6&˜#˜qŸw™w›yÓ
+)×
+/Ñ
+/°
+Ó
+;Ð;rV   c                   ó(   ^ • \ rS rSrU 4S jrSrU =r$ )Ú LLMHTTPi;  c                 óL   >• [         TU ]  SU SU 35        XsU l        U l        g )NúHTTP ú : )rJ   rK   r¢   Údetail)rR   r¢   rE  rS   s      €rT   rK   ÚLLMHTTP.__init__<  s+   ø€ Ü
+‰ Ñ˜5   c¨&¨Ð2Ô3Ø!%ÐˆŒ	4•;rV   )r¢   rE  ) rw   rx   ry   rz   rK   r{   r|   r}   s   @rT   rA  rA  ;  s
+   ø† ÷.ó .rV   rA  c                 ó0  • [         R                  " SSS9 nUR                  nSSS5        SSS SS	S
+S
+U SS
+SWSS/nUR                   5        H  u  pgUSU SU  3/-
+  nM  
+    [        R
+                  " XQSSS9n[
+        USSS9R                  5       n	 [        R                  " U5        UR                  S:w  a+  [        SUR                  R                  SS5      SS -   5      eUR                  R!                  S5      u  p«n[#        U=(       d    S5      nUS:¼  a.  [%        XÊR                  SS5      SS R'                  SS 5      5      e [(        R*                  " U
+R                  SS5      5      $ ! , (       d  f       GNS= f! [          a     Næf = f!  [        R                  " U5        f ! [          a     f f = f= f! [,          aN    U	R/                  5       R1                  S!5      S"   R'                  S#S$5      SS% n
+[        S&U S'U
+SS < S(U
+ 35      ef = f))z_Appel POST via curl (comme dans les exemples officiels de GitHub), avec suivi des redirections.z.hdrF)r/  ÚdeleteNÚcurlz-sSz-Lz
+--max-timeÚ60z-XÚPOSTz
+--data-binaryz@-z-Dz-wz
+%{http_code}z-Hr   Tr   )ÚinputÚcapture_outputr   r…   r†   )Úencodingr‡   r   z curl : éÈ   ó   
+é  éú   ra   rl   z
+
+r
+  z
+z | é,  u   rÃ©ponse non JSON (HTTP z) : u    ; en-tÃªtes : )ÚtempfileÚNamedTemporaryFileÚnameÚitemsÚ
+subprocessÚrunÚopenr™   ÚosÚunlinkÚ OSErrorÚ
+returncodeÚRuntimeErrorÚstderrrœ   ÚstdoutÚ
+rpartitionrâ   rA  r†   ÚjsonÚloadsr  rp   r¼   )r¬   Úbodyr   ÚtÚhdr_pathÚcmdÚkÚvalr°   Úhdrsr`   rÅ   r¢   Úlasts                 rT   Ú	post_jsonrm  A  s  € ä	×	$Ò	$¨F¸5Ò	AÀQØ—6‘6ˆ÷ 
+Bà
+5˜$ ¨d°D¸&À#ÀÐX\Ð^bÐdlÐnrð  uEð  
+F€CØ—-‘-–/‰ˆØ
+˜˜˜2˜c˜UmÐ$Ñ$Šñ "ð ÜNŠN˜3¸4ÈÑLˆÜH w°yÑA×FÑFÓHˆð	ÜIŠIhÔð 	‡||qÓ Ü˜9 q§x¡x§¡°wÀ	Ó'JÈ4ÈCÐ'PÑPÓQÐQØ—H‘H×'Ñ'¨Ó.M€DˆTÜ
+ˆtyq‹>€DØ 
+ˆsƒ{ÜdŸK™K¨ °Ó;¸D¸SÐA×IÑIÈ$ÐPSÓTÓUÐUðeÜzŠz˜$Ÿ+™+ g¨yÓ9Ó:Ð:÷) 
+BÖ	Aûô ó 	Ùð	ûð	ÜIŠIhÕøÜó 	Ùð	þô ó eØz‰z‹|×!Ñ! *Ó-¨bÑ1×9Ñ9¸&À%ÓHÈÈ#ÐNˆÜÐ5°d°V¸4ÀÀTÀcÀ
+¹~È_Ð]aÐ\bÐcÓdÐdðeúsZ   –
+E/Á!/F ÂF Å	%F= Å/
+E> Æ
+FÆ
+FÆF:ÆF*Æ)F:Æ*
+F7 Æ4F:Æ6F7 Æ7F:Æ=AHc           
+      óZ  • Uu  pEnUS-   SR                  S US S  5       5      -   S S n [        R                  " [        S[        S.S SU S	UR
+                  5        S
+U  3S./S
+.5      R
+                  5       nSS
+U -   S.n	S Hx  n
+ [        [        X‰5      n
+U
+S   S   S   S   n[        R                  " SU[        R                  5      n
+U
+(       a'  [        R                  " U
+R                  S5      5      s  $ 0 s  $ 
+   g ! [          ao  nUR                  S:X  a"  U
+S:X  a  [         R"                  " S5         S nAM¹  UR                  S;   a  [%        ['        U5      5      e[)        ['        U5      5      eS nAf[*        [,        [.        4  a  n[)        S[1        U5      S S  35      eS nAff = f)Nra   c              3   ó*   #   • U  H	  oS S v •  M
+  
+   g 7f)NrS  rÖ   ©rÍ   r>  s     rT   rÑ   Úask_llm.<locals>.<genexpr>_  s   é € Ð'Gº°A¨$¨3­ ºùs   ‚é   iÄ	  Úsystem)ÚroleÚ contentÚuseru   Ã‰vÃ©nement : z
+Date du jour : z
+Extrait de la page :
+)ÚmodelÚmessageszapplication/jsonz Bearer )rƒ   Ú
+Authorization)r
+   r
+   Ú choicesr   Ú messageru  z\{.*\}r	   r
+   é   )r	   r    r   u   rÃ©ponse inattendue : éx   )r»   rc  Údumpsr:  ÚSYSTEMÚ	isoformatÚencoderm  Ú LLM_URLrn   r›   ÚSrd  r   rA  r¢   rª   r«   r<  r¥   r_  ÚKeyErrorÚ
+IndexErrorÚ	TypeErrorÚrepr)ÚtokenrV  Úctxr  rN   ÚkeylinesrÅ   Ú extraitre  r   r¯   rt   r´   r  rµ   s                  rT   Ú ask_llmrŒ  ]  s£  € ØÑ€EQØt‰|˜dŸi™iÑ'G¸À#À2¹Ó'GÓGÑGÈÈ$ÐO€GÜ
+:Š:¤Ø¤fÑ-Ø n°T°FÐ:KÈEÏOÉOÓL]ÐK^Ð^vÐw~Ðvð  %Añ  	Bð4Cñ Dó E÷ FLñ  FLó  FNð 	ð  2ÀIÐPUÑDUÑV€GÛˆ ð
+	IÜœW dÓ4ˆDØy‘/ !Ñ$ YÑ/°	Ñ:ˆCÜ—	’	˜) S¬"¯$©$Ó/ˆAÞ-.”4—:’:˜aŸg™g a›jÓ)Ò6°BÒ6ò
+ øô ó 	'Øv‰v˜‹} ¨A£Ü—
+’
+˜2”ÝØv‰v˜Ó(ÜœC ›F“mÐ#Üœs 1›vÓ&Ð&ûÜœ*¤iÐ0ó 	IÜÐ!7¼¸Q» ÀÀ¸
+°ÐGÓHÐHûð	Iús1   ÂA/C?Ã8C?Ã?
+F*Ä	,E3Ä;8E3Å3F*Æ
+F%Æ%F*c                 ó¾  • U R                  S5      U R                  S5      pCU(       a   U(       d  g [        R                  R                   U5      nU[        R
+                  " SS9-
+  Us=::  a  U[        R
+                  " S S9-   ::  d   g  g[
+        U5      [
+        S	R                  U5      5      ;  a  g
+U[        XB5      ;  a  g
+X4SS
+ SSS.S4$ ! [          a     gf = f)up   Accepte la rÃ©ponse de l'IA seulement si la phrase citÃ©e existe sur la page et contient bien la date annoncÃ©e.Ú
+date_limiteÚphrase)Nz
+aucune date)Nzdate illisiblerö   r÷   éÂ  )Nu   date hors pÃ©rioderl   )Nzphrase absente de la page)Nz$la phrase ne contient pas cette dateNéª   T)Úisor  ÚstrongÚiaÚok)	rc   rÿ   r   Ú
+fromisoformatr©   r  r?  r»   r	  )Úansr¿   r  r’  r  r   s         rT   Úvalidater˜  u  sË   € à—'‘'˜-Ó(¨#¯'©'°(Ó*;ˆÞ
+–fØ"ð&ÜG‰G×!Ñ! #Ó&ˆð 
+”B—L’L bÑ)Ñ)¨QÕP°%¼"¿,º,ÈCÑ:PÑ2PÔPØ)ð 
+QØ)Ü 
+ˆFƒ|œ4 §¡¨£Ó0Ó 0Ø0Ø ”˜Ó'Ó 'Ø;Ø t¨ ¸ÀDÑ
+IÈ4Ð
+OÐOøô ó &Ù%ð&ús   ²C Ã
+CÃCc           
+      óÔ
+  ^^,• U S   n[        U5      R                  R                  5       m,STR                   5       0n[	        U,4S j[
+         5       5      (       a  UR
+                  S SS SS9  U/ S 4$ / n[        U5      u  pgp‰XdS '   U	(       a  X”S'   Uc  UR
+                  SSS	9  U/ S 4$ U[        ;   a  UR
+                  S SSS
+9  U/ S 4$ US
+:  US'   U R                  S
+5      UR                  S
+5      :w  a  XtS'   US   (       d  U/ S 4$ [        U5      u  p«nUR                  XzX¸45        [	        U4S jU
+ 5       5      n
+/ nU
+(       dw  [        X|STR                  S9 H^  n[        U5      u  nnnnUc  M  US
+:  d  M   U(       d  M)  [        U5      u  nnnUR                  UUUU45        UR                  U5        M`  
+   XäS'   / n/ nU GHt  u  nnnnUR                  U5        U HJ  n[        R!                  U5      (       d  ["        R!                  U5      (       d  M9  UR                  U5        ML  
+   [%        ['        U5      S-
+  5       Hï  nUU   UUS-      nn[)        [*        R                   " SU[*        R,                  5      5      n [)        [*        R.                  " SU[*        R,                  5      5      =(       a/    [)        [*        R                   " SU[*        R,                  5      5      n!U (       a  [1        UT5      (       d  U!(       d  MÅ  [1        UT5      (       d  MØ  UR                  US-   U-   5        Mñ  
+   GMw  
+   [3        [4        R7                  S U 5       5      5      nU V"s/ s H)  n"[*        R8                  " SSU"R                  5       5      PM+  
+   n#n"[;        S U 5       5      US'   ['        U5      US'   ['        U5      US'   ['        U5      US'   [<        R>                  " U#(       a  SRA                  U#5      OU
+R                  5       RC                  5       5      RE                  5       S S  n$U$US!'   U=(       d    0 n%SU%RG                  S"5      n'n&U%RG                  S!5      (       a  U%S!   U$:w  a  STR                   5       n'n&OOU%RG                  S#5      (       a9  U'(       a2  T[H        RJ                  RM                  U'5      -
+  RN                  S$:  a  Sn&U&U'sUS#'   US"'   / [Q        5       n)n(U HÈ  n[S        UT5       Hµ  n*T[H        RT                  " S$S%9-
+  U*s=::  a  T[H        RT                  " S&S%9-   ::  a	  O  OU*U);   a  ME  U)RW                  U*5        U(R                  U*R                   5       US S' [)        [X        R!                  U5      5      [X        R!                  U5      (       a  S(OS)S*.5        M·  
+   MÊ  
+   U(R[                  S+ S,9  U(       a  U
+UU4OS n+UU(S S- U+4$ s  sn"f ).Nr¬   Úatc              3   ód   >#   • U  H%  nTU:H  =(       d    TR                  S U-   5      v •  M'  
+   g7f)rõ   N)Úendswith)rÍ   r>  rè   s     €rT   rÑ   Úanalyse.<locals>.<genexpr>‹  s*   øé € Ð
+?º°1ˆ41‰9×
+.˜Ÿ
+™
+ c¨A¡gÓ.Ô
+.ºùs   ƒ-0TF)r•  Úsocialrž   Ú changedrž   r    )r•  rŸ  )r•  Ú blockedrŸ  rQ  r•  rÈ   Úfinalc              3   ó<   >#   • U  H  n[        UT5      v •  M  
+   g 7frÄ   )r8  )rÍ   rØ   r  s     €rT   rÑ   r  ¤  s   øé € ÐGÂ¸Aœ~¨a°×7Ð7Âùs   ƒr   )ræ   rç   Úfollowed_linksr
+   zK(?:avant le|jusqu.?au|au plus tard le|deadline(?: is)?|closing date is)\s*$z^(?:au|jusqu.?au|to)\bzB(?:candidatur|application|dossier|entries|submission).{0,80}\bdu\brl   c              3   ón   #   • U  H+  n[         R                  " S SU5      R                  5       v •  M-  
+   g7f)rk   rl   N)rn   ro   rp   )rÍ   rØ   s     rT   rÑ   r  À  s)   é € Ð#WÊJÀq¤B§F¢F¨6°3¸Ó$:×$@Ñ$@×$BÐ$BÊJùs   ‚35rk   c              3   ó>   #   • U  H  n[        US    5      v •  M  
+   g7f)r   N)r½   )rÍ   r7   s     rT   rÑ   r  Â  s   é € Ð7²¨Aœc ! A¡$Ÿi˜i²ùs   ‚Ú
+text_charsÚ
+text_linesÚcandidate_linesÚ
+pages_checkedr1   r#   ÚdigestÚsincerŸ  rö   r÷   r  éÜ   u   Ã©levÃ©eõ   Ã  vÃ©rifier)r’  r  r“  Ú
+confidencec                 ó    • U S   (       + U S   4$ )Nr“  r’  rÖ   r×   s    rT   rÙ   Úanalyse.<locals>.<lambda>×  s   €   (¡
+œO¨Q¨u©XÑ6rV   rÛ   r   ).r   rÜ   r¦   r€  ÚanyÚSOCIALÚupdater¸   Ú BLOCKEDrÝ   rÂ   re   ró   rþ   r  ÚKWr›   ÚDEADLINEr•   r½   r!  rn   r  r&  r	  r  rb   r)  ro   ÚsumÚ hashlibÚsha1r»   r  Ú	hexdigestrc   rÿ   r   r–  rø   Úsetr8  r  rã   ÚSTRONGrä   )-Úitemr  Úprevr¬   ÚcheckÚpagesrž   r¡  r´   r    rN   r¿   rP   Úprimary_has_deadlineÚfollowedÚlinkÚstÚf_urlre  ÚerrÚt2Úl2rÅ   Ú	all_linesÚ
+candidatesÚpage_urlÚ
+page_titleÚ
+page_linesr  r  ÚleftÚrightÚincomplete_deadlineÚrange_continuationr>  r2   rª  ÚpcrŸ  r«  Úsugré   r   r‚   rè   s-    `                                          @rT   Ú analyserÔ  ‡  s‰  ù€ Ø
+ˆu‰+€CÜ
+C‹=×
+Ñ
+×
+%Ñ
+%Ó
+'€DØ
+5—?‘?Ó$Ð%€EÜ 
+Ô
+?½Ó
+?× ?Ñ ?Ø
+‰˜ T°$ÀˆÑFØb˜$ˆÐà€EÜ % c£
+Ñ€F3Øˆ(OÞ Øˆg‰Ø 
+~Ø
+‰˜ uˆÑ-Øb˜$ˆÐØ 
+”Ó Ø
+‰˜ d°EˆÑ:Øb˜$ˆÐØ˜3‘,€Eˆ$KØ ‡||CÓ ˜CŸJ™J s›OÓ +Øˆg‰Ø
+;Øb˜$ˆÐä$ S›/Ñ€E%Ø	‡LL% Ð+Ô,ô ÔGÁÓGÓGÐØ€HÞ
+Ü# E¸ÈÏ
+É
+ÔSˆDÜ#(¨£;Ñ ˆBt˜SØ‹~ " s¥(¯t¨tÜ& tÓ,‘	B˜Ø—‘˜e R¨¨TÐ2Ô3Ø—‘ Ö&ñ
+ Tð 'Ð
+ÑØ€IØ€JÜ27Ñ.ˆ*˜j¨$Ø×Ñ˜Ô$ÛˆDÜy‰y˜‰¤(§/¡/°$×"7Ó"7Ø×!Ñ! $Ö'ñ ô
+ ”s˜:“¨Ñ*Ö+ˆAØ$ Q™-¨°A¸±EÑ):%ˆDô #'¤r§y¢yÐ1ð  BFô  HJ÷  HLñ  HLó  (Mó  #NÐÜ!%¤b§h¢hÐ/HÈ%ÔQS×QUÑQUÓ&VÓ!W÷  "Ô\`Ôac×ajÒajð  lqð  swô  y{÷  y}ñ  y}ó  b~ó  ]ÐÞ#¬°¸×(>Ñ(>×DVÐDVÔ[cÐdiÐkp×[qÓ[qØ×!Ñ! $¨¡*¨uÑ"4Ö5ô ,ñ 38ô  ”d—m‘mÑ#WÉJÓ#WÓWÓX€JÙ3=Ó
+>²:¨aŒ26Š6&˜#˜qŸw™w›yÖ
+)±:€CÐ
+>ÜÑ7±Ó7Ó7€Eˆ,ÑÜ˜i›.€Eˆ,ÑÜ" :›€EÐ
+ÑÜ  ›Z€Eˆ/ÑÜ
+\Š\®C˜3Ÿ8™8 Cœ=°U·[±[³]×JÑJÓLÓ
+M×
+WÑ
+WÓ
+YÐZ]Ð[]Ð
+^€FØ€Eˆ(OØ	
+€BØ˜BŸF™F 7›OˆU€GØ 	‡vvˆh× Ñ ˜B˜x™L¨FÓ2Ø˜uŸ™Ó0ˆ Ø	
+‰	×	Ñ	žu¨%´"·'±'×2GÑ2GÈÓ2NÑ*N×)TÑ)TÐWYÓ)YØˆ Ø'.°Ð$€Eˆ)Ñe˜G‘nà”C“Eˆ€CÛˆÜ  eÖ,ˆAØœBŸLšL¨bÑ1Ñ1°QÕX¸%Ä"Ç,Â,ÐTWÑBXÑ:XÖXÐ]^ÐbfÓ]fÙØH‰HQŒKØJ‰J˜qŸ{™{›}°d¸4¸C°jÌDÔQW×Q^ÑQ^Ð_cÓQdÓLeô  DJ÷  DQñ  DQð  RV÷  DWñ  DWÑuð  ]kñ  lö  
+mó	 -ñ ð ‡HHÑ6€HÑ7Þ0:ˆuj )Ñ,À€GØ
+#bq'˜7Ð
+"Ð"ùò1 
+?s   Í*0W%c            
+      ó¦  ^• [         R                  " 5       n U R                  SSS9  U R                  SSS9  U R                  SS S9  U R                  S [        SS	S
+9  U R	                  5       nUR
+                  (       a)  [        R                  R                  UR
+                  5      O[        R                  R
+                  5       m[        R                  " [        UR                  S
+S95      n[        R                  R                  [        R                  R!                  [        R                  R#                  UR                  5      5      S
+5      n[        R                  R%                  U5      (       a  [        R                  " [        US
+S95      O0 nUS    Vs/ s H  oUR'                  S5      (       d  M  UPM  
+   nn[)        S5       n [+        U R-                  U4S jU5      5      nS S S 5        [        R.                  R'                  SS5      n	[1        U	5      =(       a1    [        R.                  R'                  SS5      R3                  5       S:H  n
+SSSSS.n
+S[5        [        R.                  R'                  SS5      5      Spín[7        UW5       GH  u  nu  nnnUUsUS'   US'   U
+(       a  U(       a
+  US   (       d  M0  US:¼  d	  U
+S   U
+:¼  a  U
+S ==   S-
+  ss'   MN   [8        R:                  " U
+S   (       a  UR<                  OS5        U
+S==   S-
+  ss'   [?        X•S!   UT5      n[I        UUS   T5      u  nnU(       a?  U
+S%==   S-
+  ss'   S&US$'   U/U Vs/ s H  nUS'   US'   :w  d  M  UPM  
+   snS S -   US'   Mñ  U
+S(==   S-
+  ss'   S)U-   US$'   GM	  
+   / / / / / / / / S*.nU GHþ  nUS   US   nnUR'                  S+5      (       d  UR'                  S,5      (       a  US-   RK                  US!   5        OƒUR'                  S&5      S.L ao  US/   RK                  S0US!    S1UR'                  S25      =(       d5    UR'                  S35      (       a  S4[C        UR'                  S35      5      -   OS5 S6US    S73 5        UR'                  S85      (       aD  UR'                  S95      TRM                  5       :X  a!  US8   RK                  S0US!    S:US    S735        UR'                  S;5      (       a6  UR'                  S&5      (       a   US<   RK                  S0US!    S=US;    35        UR'                  S>5      (       a/  US?   RK                  S0US!    S1S@R                  US>   5       35        UR'                  S&5      (       a8  UR'                  SAS5      S:X  a"  USB   RK                  S0US!    SCUS    S735        O`UR'                  S&5      (       aJ  UR'                  SDS5      S:X  a4  USE   RK                  S0US!    SFUR'                  SAS5       SGUS    S73 5        U(       d  GMx  SHR                  SI U 5       5      nUS   RK                  S0US!    SJUR'                  SK5      =(       d    SL SMUR'                  USN   5      =(       d    0 R'                  SO5      =(       d    SP SQU 35        GM  
+   SR nSSTRM                  5        ST3nUU" SUUS/   5      SH-   U" SVUS?   5      -   SH-   U" SWUS8   5      -   SH-   U" SXUS   5      -   SH-   U" SYUSB   5      -   SH-   U" SZUSE   5      -   SH-   U" S[US<   5      -   SH-   -
+  nUS\[O        US-   5       S]S@R                  US-   5      =(       d    S^ S_3-
+  nUS`U
+(       a2  Sa[P         SbU
+S    ScU
+S%    SdU
+S(    SeU
+S     Sf3
+U(       a  SgU Sh3OS-   OSi-   -
+  n[        URR                  SjS
+S9RU                  U5        [        RV                  " U[        UR                  SjS
+S9S.SkSl9  [Y        [O        U5       Sm[O        US/   5       Sn[O        US8   5       So[O        US   5       SpU
+ 3	5        g s  snf ! , (       d  f       GNc= f! [@          a2  nUS-
+  nU=(       d
+    [C        U5      nU
+S ==   S-
+  ss'    S nAGMû  S nAf[D          a-  nUS-
+  nU=(       d    [G        U5      S S" nS#US$'    S nAGM0  S nAff = fs  snf )qNz--dataz	data.jsonrÓ   z--reportz
+rapport.mdz --todayz
+--llm-delayg      @u*   pause entre deux appels Ã  l'IA (secondes))ÚtyperÔ   Úhelpr…   )rN  zverifications.jsonrW  r¬   r   c                  ó<   >• [        U TU R                  S5      5      $ )Nr¿  )rÔ  rc   )rØ   r  s    €rT   rÙ   Úmain.<locals>.<lambda>é  s   ø€ ¬ °°5¸!¿%¹%À ».Ô(IrV   Ú
+LLM_API_KEYrI   ÚLLMÚoffÚonr   )õ	   analysÃ©sõ   validÃ©sõ   rejetÃ©sõ
+   non analysÃ©sÚ MAX_LLMÚ70r¿  rÓ  r
+   r
+   rÞ  rá  rV  rR  Úerreurr”  rß  r•  r’  rà  u
+   rejetÃ© : )ÚdownrŸ  ÚmovedrÓ  rM   ÚemptyÚ
+no_candidatesrÂ  rž  r   rM   Frå  z- **z** : r    rž   rC  u   erreur rÃ©seauú (Ú)rŸ  r«  u   ** : phrases clÃ©s modifiÃ©es (r¡  ræ  u   ** : redirigÃ© vers r£  rÂ  z, r¦  rç  u<   ** : la rÃ©ponse ne contient pas de texte HTML exploitable (r¨  rè  z** : page lue (uR    caractÃ¨res), mais aucun passage avec vocabulaire de candidature/date dÃ©tectÃ© (ra   c           	   3   óš   #   • U  HA  nS US    SUR                  SS5       UR                  S5      (       a  SOS  SUS	    S
+3v •  MC  
+   g
+7f)z  - r’  u    â€” confiance r®  r­  r”  z (IA)rI   u    : Â« r  u    Â»N)rc   rp  s     rT   rÑ   Úmain.<locals>.<genexpr>  sŒ   é € ð  dò  `cð  [\˜d 1 U¡8 *¨O¸A¿E¹EÀ,ÐP^Ó<_Ð;`Ðlm×lqÑlqÐrv×lwÑlwÑahÐ}ð  aAð  AGð  HIð  JPñ  HQð  GRð  RUõ  Vò  `cùs   ‚A	A
+z** (date dans l'app : ÚdlÚaucuneu   , vÃ©rifiÃ©e : ÚidÚverifiedÚnonú)
+c                 ól   • SU  S[        U5       S3U(       a  SR                  U5      -   S-   $ S-   S-   $ )Nz## ré  rò  ra   u   _Rien Ã  signaler._)r½   r»   )rf  Úls     rT   rÙ   rÙ    s8   € ˜˜Q˜C˜r¤# a£& ¨Ð-Æ°·±¸1³Ñ^ÐaeÒeÐH]Ñ^ÐaeÒerV   u   # ContrÃ´le des sites du ub  
+
+Ce contrÃ´le est automatique. Il ne modifie jamais les dates : confirmez-les sur le site officiel, puis ajoutez une entrÃ©e dans `verifications.json`. Les liens internes pertinents (candidatures, exposants, rÃ¨glement) sont Ã©galement examinÃ©s lorsque la page d'accueil ne contient pas de date limite. La vÃ©rification SSL n'est jamais dÃ©sactivÃ©e.
+
+zLiens injoignablesu"   Pages complÃ©mentaires consultÃ©esu   Pages modifiÃ©esu*   Dates trouvÃ©es sur les sites (Ã  valider)zPages sans texte exploitableu*   Pages lues sans passage candidat dÃ©tectÃ©u   Adresses redirigÃ©esu&   ## Non contrÃ´lables automatiquement (u:   )
+RÃ©seaux sociaux ou sites qui bloquent les programmes : Úaucunz.
+u1   
+## Analyse complÃ©mentaire par IA (facultative)
+u   ModÃ¨le rD  u    pages analysÃ©es, u7    dates validÃ©es par le contrÃ´le de la phrase citÃ©e, u    rÃ©ponses rejetÃ©es, u#    non analysÃ©es (quota ou erreur).
+u$   **PremiÃ¨re erreur rencontrÃ©e :** `z`
+uC   DÃ©sactivÃ©e par dÃ©faut (aucun appel externe ni quota consommÃ©).
+Úw)Ú,Ú:)Úensure_asciiÚ
+separatorsu    sites contrÃ´lÃ©s : z injoignables, u    modifiÃ©s, u    avec dates proposÃ©es. IA : )-ÚargparseÚArgumentParserÚadd_argumentÚfloatÚ
+parse_argsr  rÿ   r   r–  rc  ÚloadrZ  rt   r[  rà   r»   Ú dirnameÚ abspathÚexistsrc   r   r  ÚmapÚ environr!  r¦   râ   Úziprª   r«   Ú	llm_delayrŒ  r<  r¥   r©   r‡  r˜  re   r€  r½   r:  ÚreportÚwriteÚdumpÚprint)Úapr^   rt   ÚvpÚverrØ   rW  Úexr*  rˆ  Ú use_llmÚstatsÚfailsræ   Ú	first_errr¿  rÓ  r‰  r—  rÆ  r>  ÚwhyÚoÚrepÚlstÚsecre  r  s                              @rT   rC   rC   Ü  s‚
+  ø€ Ü	×	 Ò	 Ó	"€BØ‡OOH k€OÑ2Ø‡OOJ¨€OÑ5Ø‡OOI t€OÑ,Ø‡OOM¬°sÐAm€OÑnØ
+
+‰
+‹€AØ./¯g¯gŒBG‰G×!Ñ! !§'¡'Ô*¼2¿7¹7¿=¹=»?€EÜ
+9Š9”T˜!Ÿ&™&¨7Ñ3Ó
+4€DÜ	
+‰‰”b—g‘g—o‘o¤b§g¡g§o¡o°a·f±fÓ&=Ó>Ð@TÓ	U€BÜ35·7±7·>±>À"×3EÑ3EŒ$)Š)”D˜ gÑ.Ô
+/È2€CØ˜Wš
+Ó6š
+1¯©¨u¯Q™
+€EÐ6Ü	˜AÔ	 "Ür—v‘vÔIÈ5ÓQÓRˆ ÷ 
+äJ‰JN‰N˜=¨"Ó-€EÜ5‹k×JœbŸj™jŸn™n¨U°EÓ:×@Ñ@ÓBÀdÑJ€GØ¨¸ÈAÑN€EØ¤¤R§Z¡Z§^¡^°I¸tÓ%DÓ!EÀr)€EÜ # E¨7× 3ÑˆÑ
+ˆE3˜Ø$ cÐˆˆ'‰
+Ae‘HÞžc¨¨Q¯ÙØ
+A‹:˜˜{Ñ+¨uÓ4Ø/Ó" aÑ'Ó"Ùð
+	ÜJŠJ e¨K×&8q—{’{¸aÔ@Ø+Ó !Ñ#ÓÜ˜% 6¡¨C°Ó7ˆCô ˜#˜s 1™v uÓ-‰ˆˆ3Þ
+Ø*Ó Ñ"ÓØˆE$‰KØs©ÓEª A°°%±¸A¸e¹HÑ0DŸa©ÑEÀbÀqÐIÑIˆAˆe‹Hà*Ó Ñ"ÓØ&¨Ñ,ˆE$ŒKñ9 !4ð:  "¨r¸"ÀbÐSUÐhjÐxzÑ
+{€CÜ
+ˆØw‘Z  5¡ˆsˆØ
+9‰9X×
+Ñ
+ %§)¡)¨I×"6Ñ"6Ø‰K×Ñ˜q ™yÕ)Ø
+Y‰Yt‹_ Ò
+%Ø‰K×Ñ  a¨¡i [°°e·i±iÀ Ó6H÷  7^Ðsx×s|Ñs|ð  ~F÷  tGñ  tGÈWÔWZÐ[`×[dÑ[dÐemÓ[nÓWoÒMoð  M]ð  6_ð  _að  bcð  diñ  bjð  akð  klð   mô  
+nØ
+9‰9Y×
+Ñ
+ E§I¡I¨gÓ$6¸%¿/¹/Ó:KÓ$KØ	‰N×!Ñ! D¨¨6©¨
+Ð3RÐSTÐUZÑS[ÐR\Ð\]Ð"^Ô_Ø
+9‰9W×
+Ñ
+ %§)¡)¨D§/¡/Ø ‰L×Ñ $ q¨¡y kÐ1EÀeÈGÁnÐEUÐ VÔWØ
+9‰9Ð%×
+&Ñ
+&Ø
+‰O×"Ñ" T¨!¨F©)¨°E¸$¿)¹)ÀEÐJZÑD[Ó:\Ð9]Ð#^Ô_Ø
+9‰9T?‰?˜uŸy™y¨°qÓ9¸QÓ>Ø ‰L×Ñ $ q¨¡y kÐ1mÐnoÐpuÑnvÐmwÐwxÐ yÕzØ
+Y‰Yt_‰_ §¡Ð+<¸aÓ!@ÀAÓ!EØÑ ×'Ñ'¨$¨q°©y¨k¸ÈÏÉÐS_ÐabÓIcÐHdð  ewð  xyð  zñ  x@ð  wAð  ABð  )Cô  
+Dß
+‰3Ø—)‘)ñ  dñ  `có  dó  dˆCØ‰J×Ñ  Q v¡Y KÐ/EÀaÇeÁeÈDÃk×F]ÐU]ÐE^Ð^mÐor×ovÑovÐwxÐy}Ñw~Óo÷  pFð  DF÷  oKñ  oKð  LVó  oW÷  o`ð  [`ð  nað  adð  ehð  dið  j÷  
+kñ% ñ& 
+f€CØ
+& u§¡Ó'8Ð&9ð  :`ð  a€DØ‰CÐ$ c¨&¡kÓ2°TÑ9¹CÐ@dÐfiÐjtÑfuÓ<vÑvÐy}Ñ}ñ  ADð  EWð  Y\ð  ]fñ  Ygó  Ahñ  
+hð  koñ  
+oñ  ruð  vbð  dgð  hmñ  dnó  roñ  
+oð  rvñ  
+vñ  y|ð  }[ð  ]`ð  ahñ  ]ió  yjñ  
+jð  mqñ  
+qñ  twð  xdð  fið  jyñ  fzó  t{ñ  
+{ð  ~Bñ  
+Bñ  EHð  I_ð  adð  elñ  amó  Enñ  
+nð  quñ  
+uñ  u€DØÐ4´S¸¸V¹Ó5EÐ4Fð  GBð  CG÷  CLñ  CLð  MPð  QWñ  MXó  CY÷  Cdð  ]dð  Beð  ehð  
+iñ  i€DØÐ
+Bö  ELÈÔQVÐPWÐWZÐ[`ÐalÑ[mÐZnð  oBð  CHð  ISñ  CTð  BUð  ULð  MRð  S]ñ  M^ð  L_ð  _uð  v{ð  |Kñ  vLð  uMð  Mqð  Grö  oxð  x\ð  ]fð  \gð  gjñ  vkð  ~@ò  GAð  RX ñ  Y ñ  Z €DÜˆ‰3 Ñ)×/Ñ/°Ô5Ü‡I‚Iˆd”D˜Ÿ™ ¨wÑ7ÀeÐXbÒcÜ	ŒS‹ZˆLÐ-¬c°#°f±+Ó.>Ð-?¸ÌsÐSVÐW`ÑSaÓObÐNcÐcoÔpsÐtwÐx}Ñt~Ópð  pAð  A^ð  _dð  ^eð  
+fõ  gùò 
+7ß	Ö	ûô" ó 	ØQ‰JˆEØ!×-¤S¨£XˆIØ/Ó" aÑ'Ó"ÞûÜó 	ØQ‰JˆEØ!×4¤T¨#£Y¨t° _ˆIØ"ˆE$‰KÞûð		üò FsI   ÆaÆ9aÇ aË%A	aÍ cÍ4cá
+a á
+c
+á$&bâ
+c
+â!cãc
+Ú__main__)r   N)FÚ __doc__rû  Údatetimerÿ   r¸  rc  r[  rn   r—   rX  ÚsysrT  rª   Úurllib.errorr‘   Úurllib.parseÚurllib.requestÚconcurrent.futuresr   Ú
+html.parserr   r   r   r”   rš   r²  r´  rû   r»   r  r½   r
+  r  r  rµ  r¼  r¶  r#  r$  r"  r'  r(  rù   rü   rý   r5   r¸   rÂ   rÆ   ró   r	  r  r  r8  r  rc   r‚  r:  r  r©   r<  r?  rA  rm  rŒ  r˜  rÔ  rC   rw   ÚexitrÖ   rV   rT   Ú<module>r#     s~  ðñ	÷ I÷  I÷  I÷  I÷  I÷  I÷  IÝ 1Ý "ß *à8€Ø€	Ø	j€Ø
+€ ð
+aˆ)Qð 
+a˜ ð 
+a :¨qð 
+a°)¸Qð 
+aÀ Èð 
+aÈFÐTUð 
+aÐW^Ð`að 
+aÐchÐjkð 
+aÐmsÐuvð 
+aØ
+Qð
+aØ ð
+aØ#*¨Að
+aØ/5°qð
+aØ:EÀqð
+aØJPÐRSð
+aØU^Ð`bð
+aØdnÐprð
+aà r°aÀQÐQRÐ]^ÐghÐrsØ˜q¨q¸RÈRÐ]_ò 
+a€ð  
+‡hh‰vf #¨tÑ4Ó5€ð ‡Z‚Zð1ð 35·$±$ó
+8€ð 
+ŠÐ{Ð}÷  ~Bñ  ~Bó  
+C€ð :Š:ð`ð
+  	‡ddó
+€ð jŠjÐpÐrt×rvÑrvÓw€
+Ø—
+’
+ð  Bð  DF÷  DHñ  DHó  I€
+Ø
+ZŠZðhàik×imÑimó o€
+ð —Z’ZðCØDFÇDÁDóJÐ ð —:’:ð  [ð  ]_÷  ]añ  ]aó  bÐ Ø 	‡z‚zÐ-¨c¨UÐ2GÐHÈ"Ï$É$Ó O€Ø 	‡z‚zS˜˜ÐXÐYÐ[]×[_Ñ[_Ó `€Ø
+
+Š
+Ð;Ó<€ô%+ˆ:ô %+òP"%òJ+ò*ô
+%.òPò,Iòò5(ðr 
+
+*‰*.‰.˜Ð)^Ó
+_€ Ø
+
+‰
+‰wÐ 4Ó5€ð
+x€ô	ˆIô 	ò<ô.ˆiô .òeò8Iò0Pò$R#òjJgðZ ˆzÓØ ‡H‚H‰T‹VÕð rV   
