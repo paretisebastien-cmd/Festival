@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Tester la détection des dates
+        run: python -m unittest discover -s tests -v
       - name: Contrôler les sites
         run: python scripts/verifier.py --data data.json --report rapport.md
       - name: Enregistrer les résultats dans data.json
