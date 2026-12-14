@@ -44,11 +44,13 @@ DEADLINE = re.compile(
 AGE_CONTEXT = re.compile(r'\b(?:jusqu.?à|moins de|âgé(?:e)?s? de|age|ans?\b|under\s+\d{1,2}|up to\s+\d{1,2})', re.I)
 EVENT_CONTEXT = re.compile(r'\b(?:aura lieu|se déroulera|se tiendra|festival du|édition du|from .{0,15} to .{0,15} festival)\b', re.I)
 POST_STAGE = re.compile(
-    r"raw|hi.?res|shortlist|shortlisted|judging|jury|results?|selection|selected|"
-    r"notification|fichiers?\s+(?:bruts?|haute définition)|sélection|résultats|délibération|vote", re.I)
+    r"raw|hi.?res|short.?listed|shortlist|préselection|présélection|présélectionné|"
+    r"judging|jury|results?|selection|sélection|selected|notification|"
+    r"fichiers?\s+(?:bruts?|originaux|haute définition)|délibération|vote|classement|classification", re.I)
 SUBMISSION_CONTEXT = re.compile(
     r"entries?|candidatur|application|submission|submit|inscription|dossier|"
     r"participation|photograph|photo|concours|exposant|soumission", re.I)
+SENT_DELIVERABLE = re.compile(r"(?:commentaire|portfolio review|review|frais|payment|paiement).{0,90}(?:envoy[ée]|sent|paid|pay[ée])\s+(?:le|on)|(?:envoy[ée]|sent)\s+(?:le|on).{0,45}(?:commentaire|portfolio|review)", re.I)
 D_FR = re.compile(rf"\b(\d{{1,2}})(?:er)?\s+({MON})\.?(?:\s+(\d{{4}}))?", re.I)
 D_EN = re.compile(rf"\b({MON})\.?\s+(\d{{1,2}})(?!\d)(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?", re.I)
 D_NUM = re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b")
@@ -157,11 +159,11 @@ def sentences(html):
     return title, lines
 
 
-def candidate_links(base_url, links, limit=4):
-    """Liens internes probablement consacrés aux candidatures/règlements."""
+def candidate_links(base_url, links, limit=4, current_year=None):
+    """Sélectionne les liens internes les plus susceptibles de contenir une échéance."""
     host = urlparse(base_url).netloc.lower()
-    chosen = []
     seen = {base_url.rstrip('/')}
+    ranked = []
     for a in links:
         href = (a.get('href') or '').strip()
         label = a.get('text') or ''
@@ -171,15 +173,30 @@ def candidate_links(base_url, links, limit=4):
         u = urlparse(full)
         if u.scheme not in ('http', 'https') or u.netloc.lower() != host:
             continue
-        if full.rstrip('/') in seen:
+        canonical = full.rstrip('/')
+        if canonical in seen:
             continue
         signal = (label + ' ' + u.path).lower()
-        if re.search(r'candid|inscript|exposant|appel|concours|reglement|règlement|particip|soumission|submit|entry|application|contact', signal):
-            seen.add(full.rstrip('/'))
-            chosen.append(full)
-        if len(chosen) >= limit:
-            break
-    return chosen
+        # Les pages de contact et les archives anciennes apportent rarement
+        # une date de candidature actuelle : on ne les explore pas par défaut.
+        if re.search(r'contact|mentions-legales|politique|plan-du-site|privacy', signal):
+            continue
+        years = [int(y) for y in re.findall(r'20\d{2}', signal)]
+        if current_year and years and max(years) < current_year:
+            continue
+        priorities = [
+            (r'candidatur|application|appel-a-candid|call-for', 6),
+            (r'inscription|inscription|registration|submit|soumission', 5),
+            (r'reglement|règlement|rules', 4),
+            (r'exposant|exhibitor', 3),
+            (r'concours|competition|entry|particip', 2),
+        ]
+        score = max((value for pattern, value in priorities if re.search(pattern, signal)), default=0)
+        if score:
+            ranked.append((score, full))
+            seen.add(canonical)
+    ranked.sort(key=lambda x: (-x[0], x[1]))
+    return [url for _, url in ranked[:limit]]
 
 
 def dates_in(line, today):
@@ -204,28 +221,76 @@ def dates_in(line, today):
     return out
 
 
+def _date_clauses(line):
+    """Sépare les calendriers qui énumèrent plusieurs étapes avec une date suivie de ':' ."""
+    date_start = re.compile(rf'(?<!\w)(?:\d{{1,2}}[/.]\d{{1,2}}[/.]\d{{4}}|\d{{1,2}}(?:er)?\s+(?:{MON})\.?|(?:{MON})\.?\s+\d{{1,2}})(?:\s*,?\s*20\d{{2}})?\s*:', re.I)
+    matches = list(date_start.finditer(line))
+    if len(matches) < 2:
+        return [line]
+    return [line[matches[i].start():matches[i+1].start()].strip() for i in range(len(matches)-1)] + [line[matches[-1].start():].strip()]
+
+
+def _date_spans(line):
+    spans = []
+    for regex in (D_FR, D_EN, D_NUM):
+        spans.extend((m.start(), m.end(), m.group(0)) for m in regex.finditer(line))
+    return sorted(spans)
+
+
 def deadline_dates(line, today):
-    """Ne conserve que les dates explicitement rattachées au dépôt/clôture."""
-    if not DEADLINE.search(line):
-        return []
-    # « jusqu'à 16 ans » décrit un critère d'âge, pas une échéance.
-    if AGE_CONTEXT.search(line) and not re.search(r'candidatur.{0,45}(?:avant|jusqu|cl[oô]ture)|date limite|deadline|closing', line, re.I):
-        return []
-    # Une période annoncée pour le festival n'est pas une période de dépôt.
-    if EVENT_CONTEXT.search(line) and not re.search(r'candidatur|dossier|soumission|submission|entries close|date limite|deadline|cl[oô]ture', line, re.I):
-        return []
-    # Une étape postérieure (jury, résultats, RAW) n'est pas la date de dépôt.
-    if POST_STAGE.search(line) and not re.search(
-        r'entry|entries|candidatur|application|submission|submit|inscription|dossier|participation|date limite|deadline|closing', line, re.I
-    ):
-        return []
-    found = dates_in(line, today)
-    if len(found) > 1:
-        range_form = re.search(r'\b(?:du|de|from|à partir du)\b.{0,120}\b(?:au|à|to|jusqu.?au)\b', line, re.I)
-        opening_and_closing = re.search(r'ouverture.{0,120}cl[oô]ture|open(?:ing)?.{0,120}clos(?:e|ing)', line, re.I)
-        if range_form or opening_and_closing:
-            return [found[-1]]
-    return found
+    """Ne conserve que les dates proches d'une instruction de dépôt/clôture."""
+    results = []
+    for clause in _date_clauses(line):
+        spans = _date_spans(clause)
+        if not spans:
+            continue
+        # Un calendrier de jury, de présélection, de résultats ou de fichiers
+        # originaux n'est jamais la date limite du dépôt initial.
+        post = bool(POST_STAGE.search(clause))
+        entry_deadline = bool(re.search(
+            r'entries?\s+(?:close|deadline)|closing date.{0,45}(?:entries|applications)|'
+            r'(?:date limite|cl[oô]ture|deadline).{0,55}(?:candidatur|inscription|entries|applications|dépôt des photos)',
+            clause, re.I))
+        if post and not entry_deadline:
+            continue
+        if AGE_CONTEXT.search(clause) and not re.search(r'date limite|deadline|closing|cl[oô]ture', clause, re.I):
+            continue
+        if EVENT_CONTEXT.search(clause) and not re.search(r'candidatur|dossier|soumission|submission|entries close|date limite|deadline|cl[oô]ture', clause, re.I):
+            continue
+
+        for start, end, _ in spans:
+            # Le marqueur doit être dans le voisinage de CETTE date, pas ailleurs
+            # dans un paragraphe qui parle aussi de candidatures.
+            prefix = clause[max(0, start-125):start]
+            suffix = clause[end:min(len(clause), end+90)]
+            window = prefix + clause[start:end] + suffix
+            explicit_before = bool(re.search(r'dates?\s+limites?|date butoir|cl[oô]ture|deadline|closing|entries close|entry deadline|dernier jour', prefix, re.I))
+            # Certains calendriers placent la date avant son libellé : « 01/12 : Closing... ».
+            explicit_after = bool(re.match(r'\s*[:：-]?\s*(?:closing|cl[oô]ture|date limite|deadline)', suffix, re.I))
+            submission = bool(SUBMISSION_CONTEXT.search(window))
+            direction_before = bool(re.search(r'avant|jusqu|au plus tard|before|by\s|through|until', prefix, re.I))
+            period = bool(re.search(r'(?:candidatures?|applications?)\s+(?:sont\s+)?ouvert(?:e|es)?', prefix, re.I))
+            # Une date d'envoi d'un commentaire, d'un paiement ou d'un livrable
+            # après dépôt n'est pas la date de candidature.
+            if SENT_DELIVERABLE.search(window):
+                continue
+            if explicit_before or explicit_after or (submission and direction_before) or (submission and period):
+                # Une date d'étape postérieure reste exclue même si le paragraphe
+                # mentionne aussi une inscription ou un paiement.
+                if POST_STAGE.search(window) and not re.search(r'entries?\s+(?:close|deadline)|closing date.{0,45}(?:entries|applications)', window, re.I):
+                    continue
+                # Parse uniquement l'occurrence concernée : deux dates d'un
+                # même paragraphe peuvent décrire deux étapes différentes.
+                occurrence = clause[start:end]
+                parsed = dates_in(occurrence, today)
+                if parsed and parsed[0] not in results:
+                    results.append(parsed[0])
+    # Pour une période d'ouverture des candidatures, seule la borne de fin
+    # constitue la date limite (ex. du 15 octobre au 31 décembre).
+    if len(results) > 1 and re.search(r'(?:candidatures?|applications?)\s+(?:sont\s+)?ouvert(?:e|es)?\s+(?:du|from)', line, re.I) and re.search(r'\b(?:au|jusqu.?au|to)\b', line, re.I):
+        return [results[-1]]
+    # Retire les doublons en conservant l'ordre.
+    return list(dict.fromkeys(results))
 
 
 # ---------- IA gratuite : GitHub Models (jeton fourni par GitHub Actions, permission "models: read") ----------
@@ -355,7 +420,7 @@ def analyse(item, today, prev):
     primary_has_deadline = any(deadline_dates(x, today) for x in lines)
     followed = []
     if not primary_has_deadline:
-        for link in candidate_links(final, links, limit=4):
+        for link in candidate_links(final, links, limit=4, current_year=today.year):
             st, f_url, body, err = fetch(link)
             if st is not None and st < 400 and body:
                 t2, l2, _ = parse_page(body)
@@ -372,9 +437,14 @@ def analyse(item, today, prev):
         # Fenêtres adjacentes uniquement lorsque la date et l'indice de dépôt
         # sont séparés par un bloc HTML.
         for i in range(len(page_lines) - 1):
-            joined = page_lines[i] + ' ' + page_lines[i + 1]
-            if dates_in(joined, today) and (KW.search(page_lines[i]) or KW.search(page_lines[i + 1])):
-                candidates.append(joined)
+            left, right = page_lines[i], page_lines[i + 1]
+            # Ne recolle que si la première partie annonce clairement une
+            # échéance incomplète (« avant le », « jusqu'au ») et la suivante
+            # apporte la date, ou si la seconde complète une plage « du ... au ... ».
+            incomplete_deadline = bool(re.search(r'(?:avant le|jusqu.?au|au plus tard le|deadline(?: is)?|closing date is)\s*$', left, re.I))
+            range_continuation = bool(re.match(r'^(?:au|jusqu.?au|to)\b', right, re.I)) and bool(re.search(r'(?:candidatur|application|dossier|entries|submission).{0,80}\bdu\b', left, re.I))
+            if (incomplete_deadline and dates_in(right, today)) or (range_continuation and dates_in(right, today)):
+                candidates.append(left + ' ' + right)
     candidates = list(dict.fromkeys(re.sub(r'\s+', ' ', x).strip() for x in candidates))
     key = [re.sub(r'\s+', ' ', s.lower()) for s in candidates]
     check['text_chars'] = sum(len(p[3]) for p in pages)
