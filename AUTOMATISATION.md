@@ -44,3 +44,7 @@ Une analyse IA externe peut être activée séparément si tu disposes d'un four
 - Les dates liées à l'âge, aux dates du festival, au jury, aux résultats ou aux fichiers RAW ne sont pas proposées comme clôtures de candidatures lorsqu'elles ne désignent pas le dépôt initial.
 - Chaque proposition porte une indication de confiance. Elle reste à confirmer manuellement et aucune date de l'application n'est modifiée.
 - Des tests automatiques locaux sont exécutés avant chaque contrôle GitHub Actions (`python -m unittest discover -s tests -v`).
+
+## Espace privé de validation multi-utilisateurs
+
+La version V6 ajoute `admin.html` et une base Supabase optionnelle pour permettre aux membres invités de partager les corrections de dates. Voir `INSTALLATION-ADMIN.md` pour la création du projet, la configuration des comptes et l'import initial. Tant que Supabase n'est pas configuré, l'application publique continue de fonctionner avec ses fichiers JSON locaux.
