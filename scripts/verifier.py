@@ -9,7 +9,7 @@ Pour chaque entrée avec un lien :
 Le script n'écrit jamais dans "dl", "verified" ni "url" : seules les clés "check" et "sug" sont ajoutées.
 Il produit aussi un rapport Markdown, utilisé pour ouvrir un ticket GitHub.
 """
-import argparse, datetime as dt, hashlib, json, os, re, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, hashlib, ipaddress, json, os, re, socket, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from urllib.parse import urlparse, urljoin
@@ -18,6 +18,32 @@ UA = 'Mozilla/5.0 (compatible; VerifFestivalsPhoto/1.0)'
 MAX_BYTES = 1_500_000
 SOCIAL = ('facebook.com', 'fb.com', 'instagram.com', 'twitter.com', 'x.com', 'linkedin.com', 'tiktok.com')
 BLOCKED = (401, 403, 429, 999)
+ALLOWED_PORTS = {443}
+
+def validate_public_https(url):
+    """N'autorise que HTTPS public, sans identifiants ni ports atypiques."""
+    u = urlparse(url)
+    if u.scheme.lower() != 'https' or not u.hostname or u.username or u.password:
+        raise ValueError('URL_NON_HTTPS_OU_MAL_FORMEE')
+    if u.port not in (None, 443):
+        raise ValueError('PORT_NON_AUTORISE')
+    host = u.hostname.rstrip('.').lower()
+    if host == 'localhost' or host.endswith(('.localhost', '.local', '.internal')):
+        raise ValueError('HOTE_LOCAL_INTERDIT')
+    try:
+        ips = [ipaddress.ip_address(host)] if re.fullmatch(r'[0-9a-fA-F:.]+', host) else [ipaddress.ip_address(x[4][0]) for x in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)]
+    except Exception:
+        raise ValueError('DNS_IMPOSSIBLE_OU_HOTE_INVALIDE')
+    if not ips or any(not ip.is_global for ip in ips):
+        raise ValueError('ADRESSE_IP_NON_PUBLIQUE')
+    return True
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        validate_public_https(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+SAFE_OPENER = urllib.request.build_opener(SafeRedirect(), urllib.request.HTTPSHandler(context=ssl.create_default_context()))
 MONTHS = {'janvier': 1, 'janv': 1, 'février': 2, 'fevrier': 2, 'févr': 2, 'mars': 3, 'avril': 4, 'mai': 5, 'juin': 6,
           'juillet': 7, 'juil': 7, 'août': 8, 'aout': 8, 'septembre': 9, 'sept': 9, 'octobre': 10, 'novembre': 11,
           'décembre': 12, 'decembre': 12, 'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6,
@@ -98,11 +124,15 @@ class Text(HTMLParser):
 
 def fetch(url):
     """Retourne (statut, url_finale, contenu, erreur). Ne contourne jamais TLS."""
+    try:
+        validate_public_https(url)
+    except ValueError as e:
+        return None, url, '', str(e)
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'fr,en;q=0.8'})
     last_error = ''
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=25, context=ssl.create_default_context()) as r:
+            with SAFE_OPENER.open(req, timeout=25) as r:
                 raw = r.read(MAX_BYTES)
                 ctype = r.headers.get('Content-Type', '')
                 enc = re.search(r'charset=([\w-]+)', ctype)
@@ -171,7 +201,7 @@ def candidate_links(base_url, links, limit=4, current_year=None):
             continue
         full = urljoin(base_url, href)
         u = urlparse(full)
-        if u.scheme not in ('http', 'https') or u.netloc.lower() != host:
+        if u.scheme != 'https' or u.netloc.lower() != host:
             continue
         canonical = full.rstrip('/')
         if canonical in seen:
@@ -293,6 +323,21 @@ def deadline_dates(line, today):
     return list(dict.fromkeys(results))
 
 
+def festival_dates(line, today):
+    """Extrait les dates de manifestation, sans les confondre avec un dépôt."""
+    if not EVENT_CONTEXT.search(line) or DEADLINE.search(line) or re.search(r'candidatur|application|inscription|submission|date limite|deadline', line, re.I):
+        return []
+    # Forme fréquente : « du 17 au 25 septembre 2027 ».
+    m = re.search(rf'\bdu\s+(\d{{1,2}})(?:er)?\s+au\s+(\d{{1,2}})\s+({MON})\.?\s*(20\d{{2}})?', line, re.I)
+    if m:
+        a, b, mo, yr = int(m.group(1)), int(m.group(2)), MONTHS[m.group(3).lower().rstrip('.')], int(m.group(4)) if m.group(4) else today.year
+        try:
+            return [dt.date(yr, mo, a), dt.date(yr, mo, b)]
+        except ValueError:
+            return []
+    return dates_in(line, today)
+
+
 # ---------- IA gratuite : GitHub Models (jeton fourni par GitHub Actions, permission "models: read") ----------
 LLM_URL = os.environ.get('LLM_ENDPOINT', 'https://models.github.ai/inference/chat/completions')
 MODEL = os.environ.get('MODEL', 'openai/gpt-4o-mini')
@@ -392,9 +437,12 @@ def analyse(item, today, prev):
     url = item['url']
     host = urlparse(url).netloc.lower()
     check = {'at': today.isoformat()}
+    if urlparse(url).scheme != 'https':
+        check.update(ok=None, insecure=True, error='HTTPS_REQUIRED', changed=False)
+        return check, [], None, []
     if any(host == s or host.endswith('.' + s) for s in SOCIAL):
         check.update(ok=None, social=True, status=None, changed=False)
-        return check, [], None
+        return check, [], None, []
 
     pages = []
     status, final, txt, error = fetch(url)
@@ -403,15 +451,15 @@ def analyse(item, today, prev):
         check['error'] = error
     if status is None:
         check.update(ok=False, changed=False)
-        return check, [], None
+        return check, [], None, []
     if status in BLOCKED:
         check.update(ok=None, blocked=True, changed=False)
-        return check, [], None
+        return check, [], None, []
     check['ok'] = status < 400
     if final.rstrip('/') != url.rstrip('/'):
         check['final'] = final
     if not check['ok']:
-        return check, [], None
+        return check, [], None, []
 
     title, lines, links = parse_page(txt)
     pages.append((final, title, lines, txt))
@@ -469,8 +517,20 @@ def analyse(item, today, prev):
             seen.add(d)
             sug.append({'iso': d.isoformat(), 'line': line[:220], 'strong': bool(STRONG.search(line)), 'confidence': 'élevée' if STRONG.search(line) else 'à vérifier'})
     sug.sort(key=lambda x: (not x['strong'], x['iso']))
+    # Les dates de manifestation sont collectées séparément des échéances de dépôt.
+    event_sug, event_seen = [], set()
+    for page_url, page_title, page_lines, body in pages:
+        for line in page_lines:
+            ds = festival_dates(line, today)
+            if not ds:
+                continue
+            key_event = tuple(d.isoformat() for d in ds)
+            if key_event in event_seen:
+                continue
+            event_seen.add(key_event)
+            event_sug.append({'dates': list(key_event), 'line': line[:220], 'source': page_url})
     context = (title, candidates, all_lines) if candidates else None
-    return check, sug[:8], context
+    return check, sug[:8], context, event_sug[:8]
 
 
 def main():
@@ -491,8 +551,8 @@ def main():
     use_llm = bool(token) and os.environ.get('LLM', 'off').lower() == 'on'
     stats = {'analysés': 0, 'validés': 0, 'rejetés': 0, 'non analysés': 0}
     fails, limit, first_err = 0, int(os.environ.get('MAX_LLM', '70')), ''
-    for x, (check, sug, ctx) in zip(items, results):
-        x['check'], x['sug'] = check, sug
+    for x, (check, sug, ctx, event_sug) in zip(items, results):
+        x['check'], x['sug'], x['event_sug'] = check, sug, event_sug
         if not use_llm or not ctx or not ctx[1]:
             continue
         if fails >= 2 or stats['analysés'] >= limit:
@@ -523,7 +583,7 @@ def main():
     rep = {'down': [], 'changed': [], 'moved': [], 'sug': [], 'skip': [], 'empty': [], 'no_candidates': [], 'followed': []}
     for x in items:
         check, sug = x['check'], x['sug']
-        if check.get('social') or check.get('blocked'):
+        if check.get('social') or check.get('blocked') or check.get('insecure'):
             rep['skip'].append(x['name'])
         elif check.get('ok') is False:
             rep['down'].append(f"- **{x['name']}** : {check.get('error') or ('HTTP ' + str(check.get('status')) if check.get('status') else 'erreur réseau')} ({x['url']})")
@@ -542,8 +602,9 @@ def main():
             rep['sug'].append(f"- **{x['name']}** (date dans l'app : {x.get('dl') or 'aucune'}, vérifiée : {(ver.get(x['id']) or {}).get('verified') or 'non'})\n{lst}")
     sec = lambda t, l: f"## {t} ({len(l)})\n" + ('\n'.join(l) if l else '_Rien à signaler._') + '\n'
     body = f"# Contrôle des sites du {today.isoformat()}\n\nCe contrôle est automatique. Il ne modifie jamais les dates : confirmez-les sur le site officiel, puis ajoutez une entrée dans `verifications.json`. Les liens internes pertinents (candidatures, exposants, règlement) sont également examinés lorsque la page d'accueil ne contient pas de date limite. La vérification SSL n'est jamais désactivée.\n\n"
+    body += sec('Dates du festival trouvées séparément (à valider)', [f"- **{x['name']}** : {' ; '.join(' / '.join(v) for v in [s['dates'] for s in x.get('event_sug',[])])} — {x['url']}" for x in items if x.get('event_sug')]) + '\n'
     body += sec('Liens injoignables', rep['down']) + '\n' + sec('Pages complémentaires consultées', rep['followed']) + '\n' + sec('Pages modifiées', rep['changed']) + '\n' + sec('Dates trouvées sur les sites (à valider)', rep['sug']) + '\n' + sec('Pages sans texte exploitable', rep['empty']) + '\n' + sec('Pages lues sans passage candidat détecté', rep['no_candidates']) + '\n' + sec('Adresses redirigées', rep['moved']) + '\n'
-    body += f"## Non contrôlables automatiquement ({len(rep['skip'])})\nRéseaux sociaux ou sites qui bloquent les programmes : {', '.join(rep['skip']) or 'aucun'}.\n"
+    body += f"## Non contrôlables automatiquement ({len(rep['skip'])})\nRéseaux sociaux, sites bloqués ou liens sans HTTPS : {', '.join(rep['skip']) or 'aucun'}.\n"
     body += ("\n## Analyse complémentaire par IA (facultative)\n" + (f"Modèle {MODEL} : {stats['analysés']} pages analysées, {stats['validés']} dates validées par le contrôle de la phrase citée, {stats['rejetés']} réponses rejetées, {stats['non analysés']} non analysées (quota ou erreur).\n" + (f"**Première erreur rencontrée :** `{first_err}`\n" if first_err else '') if use_llm else "Désactivée par défaut (aucun appel externe ni quota consommé).\n"))
     open(a.report, 'w', encoding='utf-8').write(body)
     json.dump(data, open(a.data, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
