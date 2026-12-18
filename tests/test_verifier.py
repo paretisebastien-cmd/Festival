@@ -18,6 +18,19 @@ class DeadlineDetectionTests(unittest.TestCase):
     def test_festival_dates_are_not_deadlines(self):
         self.assertEqual(self.dates('Le festival aura lieu du 17 au 25 septembre 2027'), [])
 
+    def test_festival_range_is_separate_from_deadline(self):
+        got = verifier.festival_dates('Le festival aura lieu du 17 au 25 septembre 2027.', TODAY)
+        self.assertEqual([d.isoformat() for d in got], ['2027-09-17', '2027-09-25'])
+
+    def test_festival_date_not_misread_as_application_deadline(self):
+        self.assertEqual(self.dates('Le festival aura lieu du 17 au 25 septembre 2027.'), [])
+
+    def test_http_and_private_hosts_rejected(self):
+        with self.assertRaises(ValueError):
+            verifier.validate_public_https('http://example.org')
+        with self.assertRaises(ValueError):
+            verifier.validate_public_https('https://127.0.0.1')
+
     def test_age_limit_is_not_a_deadline(self):
         self.assertEqual(self.dates('Appel à candidatures de jeunes photographes jusqu’à 16 ans'), [])
 
