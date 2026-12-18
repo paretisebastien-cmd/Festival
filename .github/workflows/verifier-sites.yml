@@ -2,8 +2,8 @@ name: Contrôle des sites officiels
 
 on:
   schedule:
-    - cron: '0 6 * * 1'   # chaque lundi à 6 h (UTC)
-  workflow_dispatch:       # bouton « Run workflow » pour le lancer à la main
+    - cron: '0 6 * * 1' # chaque lundi à 6 h UTC
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,9 +19,18 @@ jobs:
           python-version: '3.12'
       - name: Tester la détection des dates
         run: python -m unittest discover -s tests -v
-      - name: Contrôler les sites
-        run: python scripts/verifier.py --data data.json --report rapport.md
-      - name: Enregistrer les résultats dans data.json
+      - name: Contrôler les sites et préparer les propositions
+        run: python scripts/verifier.py --data data.json --report rapport.md --proposals propositions-dates.json
+      - name: Conserver le rapport et les propositions
+        uses: actions/upload-artifact@v4
+        with:
+          name: controle-dates-${{ github.run_number }}
+          path: |
+            rapport.md
+            propositions-dates.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Enregistrer uniquement les résultats de contrôle
         run: |
           git config user.name "contrôle automatique"
           git config user.email "actions@users.noreply.github.com"
@@ -29,7 +38,20 @@ jobs:
           git diff --cached --quiet || git commit -m "Contrôle automatique des sites"
           git pull --rebase origin main
           git push
-      - name: Ouvrir un ticket avec le rapport
+      - name: Ouvrir un ticket de validation
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Contrôle des sites du $(date +%Y-%m-%d)" --body-file rapport.md
+        run: |
+          {
+            echo "## Validation manuelle requise"
+            echo
+            echo "Les dates détectées sont des propositions. Aucune date limite ni date de festival n'a été publiée automatiquement."
+            echo
+            echo "1. Télécharge l'artefact **controle-dates-${GITHUB_RUN_NUMBER}** dans les artefacts de cette exécution."
+            echo "2. Vérifie chaque phrase sur le site officiel et distingue les candidatures des dates du festival."
+            echo "3. Pour une date confirmée, ajoute/modifie l'entrée correspondante dans verifications.json puis commit."
+            echo "4. Pour Supabase, applique ensuite la correction via l'espace admin de l'application ; aucun accès Supabase n'est utilisé par ce workflow."
+            echo
+            cat rapport.md
+          } > issue.md
+          gh issue create --title "Dates à valider – $(date +%Y-%m-%d)" --body-file issue.md
