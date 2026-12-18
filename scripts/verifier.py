@@ -537,6 +537,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', default='data.json')
     ap.add_argument('--report', default='rapport.md')
+    ap.add_argument('--proposals', default='propositions-dates.json', help='fichier séparé des dates candidates à valider')
     ap.add_argument('--today', default=None)
     ap.add_argument('--llm-delay', type=float, default=5.0, help="pause entre deux appels à l'IA (secondes)")
     a = ap.parse_args()
@@ -607,8 +608,36 @@ def main():
     body += f"## Non contrôlables automatiquement ({len(rep['skip'])})\nRéseaux sociaux, sites bloqués ou liens sans HTTPS : {', '.join(rep['skip']) or 'aucun'}.\n"
     body += ("\n## Analyse complémentaire par IA (facultative)\n" + (f"Modèle {MODEL} : {stats['analysés']} pages analysées, {stats['validés']} dates validées par le contrôle de la phrase citée, {stats['rejetés']} réponses rejetées, {stats['non analysés']} non analysées (quota ou erreur).\n" + (f"**Première erreur rencontrée :** `{first_err}`\n" if first_err else '') if use_llm else "Désactivée par défaut (aucun appel externe ni quota consommé).\n"))
     open(a.report, 'w', encoding='utf-8').write(body)
+
+    # Fichier de propositions séparé : il ne modifie jamais dl, when ou verifications.json.
+    proposals = {
+        'generated_at': today.isoformat(),
+        'status': 'A_VALIDER_MANUELLEMENT',
+        'instructions': 'Vérifier chaque date sur la page source avant toute modification de verifications.json, data.json ou Supabase.',
+        'items': []
+    }
+    for x in items:
+        candidate_dates = [{
+            'date': s.get('iso'),
+            'confidence': s.get('confidence', 'à vérifier'),
+            'evidence': s.get('line', ''),
+            'ai_assisted': bool(s.get('ia'))
+        } for s in x.get('sug', [])]
+        if candidate_dates or x.get('event_sug'):
+            proposals['items'].append({
+                'id': x.get('id'),
+                'name': x.get('name'),
+                'official_page': x.get('url'),
+                'current_deadline': x.get('dl'),
+                'verified_entry': ver.get(x.get('id')),
+                'deadline_candidates': candidate_dates,
+                'festival_date_candidates': x.get('event_sug', [])
+            })
+    with open(a.proposals, 'w', encoding='utf-8') as f:
+        json.dump(proposals, f, ensure_ascii=False, indent=2)
+
     json.dump(data, open(a.data, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print(f"{len(items)} sites contrôlés : {len(rep['down'])} injoignables, {len(rep['changed'])} modifiés, {len(rep['sug'])} avec dates proposées. IA : {stats}")
+    print(f"{len(items)} sites contrôlés : {len(rep['down'])} injoignables, {len(rep['changed'])} modifiés, {len(rep['sug'])} avec dates proposées. Propositions exportées : {len(proposals['items'])}. IA : {stats}")
 
 
 if __name__ == '__main__':
