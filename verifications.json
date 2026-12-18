@@ -1,18 +1,3 @@
-{
- "bird-photographer-of-the-year": {
-  "dl": "2026-12-13",
-  "verified": "12 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://www.birdpoty.com/faq",
-  "note": "Clôture des inscriptions indiquée sur le site officiel, confirmée par la presse spécialisée."
- },
- "underwater-photographer-of-the-year": {
-  "dl": "2027-01-04",
-  "verified": "13 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://underwaterphotographeroftheyear.com/",
-  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « The closing date is 4 January 2027, 23:59 hrs GMT. ». Le tableur indiquait le 10 janvier."
- },
  "festival-artles-photos": {
   "dl": "2026-12-13",
   "verified": "13 déc. 2026",
@@ -33,5 +18,12 @@
   "niveau": "officielle",
   "source": "https://festivalphotomaiche.fr/?page_id=8",
   "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « vous avez jusqu’au 17 janvier 2027 à minuit pour nous envoyer votre dossier de candidature. ». À recouper en ouvrant le lien."
+ },
+ "festival-nature-ain": {
+  "dl": "2026-12-06",
+  "verified": "18 déc. 2026",
+  "niveau": "officielle",
+  "source": "https://festival-nature-ain.fr/candidature-reglement-festival/",
+  "note": "Date limite de dépôt des candidatures : 6 décembre 2026. Dates du festival à conserver séparément : du 28 au 30 mai 2027. Confirmation communiquée le 18 décembre 2026."
  }
 }
