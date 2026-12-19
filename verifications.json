@@ -1,44 +1,121 @@
 {
- "bird-photographer-of-the-year": {
-  "dl": "2026-12-13",
-  "verified": "12 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://www.birdpoty.com/faq",
-  "note": "Clôture des inscriptions indiquée sur le site officiel, confirmée par la presse spécialisée."
- },
- "underwater-photographer-of-the-year": {
-  "dl": "2027-01-04",
-  "verified": "13 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://underwaterphotographeroftheyear.com/",
-  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « The closing date is 4 January 2027, 23:59 hrs GMT. ». Le tableur indiquait le 10 janvier."
- },
- "festival-artles-photos": {
-  "dl": "2026-12-13",
-  "verified": "13 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://atelierpapetier.fr/festival-artles-photos/",
-  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « Date de clôture des candidature le 13 décembre 2026 à minuit. ». À recouper en ouvrant le lien."
- },
- "photos-dans-lerpt": {
-  "dl": "2027-02-01",
-  "verified": "13 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://photosdanslerpt.fr/",
-  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « Vous pouvez dès maintenant candidater jusqu’au 1er février 2027. ». À recouper en ouvrant le lien."
- },
- "festival-photo-de-maîche-avec-la-nature-": {
-  "dl": "2027-01-17",
-  "verified": "13 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://festivalphotomaiche.fr/?page_id=8",
-  "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « vous avez jusqu’au 17 janvier 2027 à minuit pour nous envoyer votre dossier de candidature. ». À recouper en ouvrant le lien."
- },
- "festival-nature-ain": {
-  "dl": "2026-12-06",
-  "verified": "18 déc. 2026",
-  "niveau": "officielle",
-  "source": "https://festival-nature-ain.fr/candidature-reglement-festival/",
-  "note": "Date limite de dépôt des candidatures : 6 décembre 2026. Dates du festival à conserver séparément : du 28 au 30 mai 2027. Confirmation communiquée le 18 décembre 2026."
- }
+  "bird-photographer-of-the-year": {
+    "dl": "2026-12-13",
+    "verified": "12 déc. 2026",
+    "niveau": "officielle",
+    "source": "https://www.birdpoty.com/faq",
+    "note": "Clôture des inscriptions indiquée sur le site officiel, confirmée par la presse spécialisée."
+  },
+  "underwater-photographer-of-the-year": {
+    "dl": "2027-01-04",
+    "verified": "13 déc. 2026",
+    "niveau": "officielle",
+    "source": "https://underwaterphotographeroftheyear.com/",
+    "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « The closing date is 4 January 2027, 23:59 hrs GMT. ». Le tableur indiquait le 10 janvier."
+  },
+  "festival-artles-photos": {
+    "dl": "2026-12-13",
+    "verified": "13 déc. 2026",
+    "niveau": "officielle",
+    "source": "https://atelierpapetier.fr/festival-artles-photos/",
+    "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « Date de clôture des candidature le 13 décembre 2026 à minuit. ». À recouper en ouvrant le lien."
+  },
+  "photos-dans-lerpt": {
+    "dl": "2027-02-01",
+    "verified": "13 déc. 2026",
+    "niveau": "officielle",
+    "source": "https://photosdanslerpt.fr/",
+    "note": "Relevée par le contrôle automatique du 13 déc. 2026 sur le site officiel : « Vous pouvez dès maintenant candidater jusqu’au 1er février 2027. ». À recouper en ouvrant le lien."
+  },
+  "festival-photo-de-maîche-avec-la-nature-": {
+    "dl": "2027-01-17",
+    "verified": "19 déc. 2026",
+    "niveau": "officielle",
+    "source": "https://festivalphotomaiche.fr/?page_id=8",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 17 janvier 2027. Source officielle."
+  },
+  "festival-photo-nature-de-gurcy-le-chatel": {
+    "dl": "2026-12-31",
+    "verified": "19 déc. 2026",
+    "niveau": "officielle",
+    "source": "https://mairie-gurcylechatel.fr/festival-photo-nature/",
+    "note": "Contrôle automatique du 18 décembre 2026 : le site de la mairie indique « La date limite de réception des dossiers est fixée au 31 décembre 2026. » Date de candidature pour l’édition 2027 ; à distinguer des dates du festival."
+  },
+  "festival-nature-ain": {
+    "dl": "2026-12-06",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://festival-nature-ain.fr/",
+    "note": "Date de clôture des candidatures confirmée par l’utilisateur : 6 décembre 2026. La date du festival (28–30 mai 2027) est distincte."
+  },
+  "printemps-de-la-photographie-et-des-arts": {
+    "dl": "2026-12-15",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://www.printempsdelaphoto.fr/",
+    "note": "Date de clôture des candidatures confirmée par l’utilisateur : 15 décembre 2026. L’appel destiné aux jeunes du 9 mars 2027 est exclu."
+  },
+  "festival-photo-nature-animalier-terre-ai": {
+    "dl": "2027-01-31",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://festival.apnb06.fr/",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 31 janvier 2027."
+  },
+  "rencontres-photographiques-du-prieuré": {
+    "dl": "2027-02-06",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://photoclubsalaise.wixsite.com/rencontres",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 6 février 2027 ; remplace l’ancienne date du 7 février."
+  },
+  "festival-pyrénéen-de-l-image-nature": {
+    "dl": "2027-02-19",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://www.image-nature-montagne.com/",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 19 février 2027 ; remplace l’ancienne date du 21 février."
+  },
+  "photo-s-folies": {
+    "dl": "2027-05-31",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://clubphotodambach.fr/",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 31 mai 2027."
+  },
+  "festival-photo-nature-des-franches-monta": {
+    "dl": "2027-04-30",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://www.festivalphotonature.com/",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 30 avril 2027."
+  },
+  "snow-much-to-see": {
+    "dl": "2026-11-30",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://snowmuchtosee.imagora.org/fr/snow-much-to-see",
+    "note": "Date de clôture des candidatures confirmée par l’utilisateur : 30 novembre 2026. À distinguer de l’exposition des lauréats en janvier 2027."
+  },
+  "festival-pictures-for-nature": {
+    "dl": "2026-11-30",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://picturefornature.fr/",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 30 novembre 2026."
+  },
+  "ocean-art-underwater-photo-competition": {
+    "dl": "2026-12-06",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://www.uwphotographyguide.com/ocean-art/competition-details",
+    "note": "Date limite de candidature confirmée par l’utilisateur : 6 décembre 2026."
+  },
+  "festival-photographique-de-roquebrune-su": {
+    "dl": "2027-03-31",
+    "verified": "19 déc. 2026",
+    "niveau": "à confirmer sur la source officielle",
+    "source": "https://festivalphotographique.com/",
+    "note": "Deux appels distincts confirmés par l’utilisateur : candidatures exposants jusqu’au 31 mars 2027 ; concours jusqu’au 31 mai 2027. Le champ dl retient la première échéance ; les deux sont précisées dans la note."
+  }
 }
